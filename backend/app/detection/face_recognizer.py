@@ -13,7 +13,35 @@ from pathlib import Path
 from typing import List, Tuple, Optional
 import numpy as np
 
+import sys
+import types
+import importlib.util
+
 logger = logging.getLogger(__name__)
+
+# Compatibility shim: face_recognition_models requires pkg_resources (from setuptools).
+# If setuptools is not installed in the user's environment, provide a built-in replacement
+# so face_recognition will load its model weights without crashing or calling quit().
+if "pkg_resources" not in sys.modules:
+    try:
+        import pkg_resources
+    except ImportError:
+        _pkg_res = types.ModuleType("pkg_resources")
+
+        def _resource_filename(package_or_requirement, resource_name):
+            try:
+                spec = importlib.util.find_spec(package_or_requirement)
+                if spec and spec.submodule_search_locations:
+                    pkg_dir = Path(list(spec.submodule_search_locations)[0])
+                    candidate = pkg_dir / resource_name
+                    if candidate.exists():
+                        return str(candidate)
+            except Exception:
+                pass
+            return resource_name
+
+        _pkg_res.resource_filename = _resource_filename
+        sys.modules["pkg_resources"] = _pkg_res
 
 FACE_DATA_DIR = Path("face_data")
 FACE_IMAGES_DIR = FACE_DATA_DIR / "images"
@@ -21,6 +49,46 @@ ENCODINGS_FILE = FACE_DATA_DIR / "encodings.pkl"
 
 # FaceRecord stored on disk
 # { "persons": [ { "id": str, "name": str, "image_paths": [str], "encodings": [np.ndarray] } ] }
+
+
+def _to_rgb_u8(img_bytes: bytes) -> "np.ndarray | None":
+    """
+    Decode raw image bytes to a contiguous uint8 RGB numpy array.
+    Handles JPEG, PNG (including RGBA / transparency), WebP, grayscale, 16-bit, EXIF rotation, etc.
+    dlib strictly requires uint8 3-channel C-contiguous RGB.
+    """
+    # 1. Try PIL first: automatically strips alpha, handles EXIF orientation, converts 16-bit/grayscale/RGBA/paletted to RGB
+    try:
+        from PIL import Image, ImageOps
+        import io
+        pil_img = Image.open(io.BytesIO(img_bytes))
+        pil_img = ImageOps.exif_transpose(pil_img)
+        pil_img = pil_img.convert("RGB")
+        arr = np.array(pil_img, dtype=np.uint8)
+        if arr.ndim == 3 and arr.shape[2] == 3:
+            return np.ascontiguousarray(arr, dtype=np.uint8)
+    except Exception:
+        pass
+
+    # 2. Fallback to OpenCV
+    try:
+        import cv2
+        nparr = np.frombuffer(img_bytes, np.uint8)
+        img = cv2.imdecode(nparr, cv2.IMREAD_UNCHANGED)
+        if img is None:
+            return None
+        if img.ndim == 2:
+            img = cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
+        elif img.shape[2] == 4:
+            img = cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)
+        elif img.shape[2] == 3:
+            img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+        return np.ascontiguousarray(img, dtype=np.uint8)
+    except Exception:
+        pass
+
+    return None
+
 
 
 class FaceRecognizer:
@@ -83,7 +151,15 @@ class FaceRecognizer:
 
     def add_person(self, name: str, image_bytes_list: list[bytes]) -> dict:
         """Add a new person with one or more face images. Returns result dict."""
-        import face_recognition
+        try:
+            import face_recognition
+        except (Exception, SystemExit, BaseException) as e:
+            logger.error(f"Failed to import face_recognition: {e}")
+            return {
+                "success": False,
+                "errors": [f"Face recognition engine unavailable: {e}"],
+                "person_id": None,
+            }
 
         person_id = str(uuid.uuid4())
         person_img_dir = FACE_IMAGES_DIR / person_id
@@ -95,17 +171,17 @@ class FaceRecognizer:
 
         for i, img_bytes in enumerate(image_bytes_list):
             try:
-                # Decode image
-                nparr = np.frombuffer(img_bytes, np.uint8)
-                import cv2
-                img_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-                if img_bgr is None:
+                # Decode image → guaranteed uint8 RGB (handles RGBA PNGs, grayscale, WebP)
+                img_rgb = _to_rgb_u8(img_bytes)
+                if img_rgb is None:
                     errors.append(f"Image {i+1}: Could not decode image")
                     continue
-                img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
 
-                # Find face encodings
+                # Find face encodings (try default HOG, then upsample 1x if needed)
                 face_locs = face_recognition.face_locations(img_rgb, model="hog")
+                if not face_locs:
+                    face_locs = face_recognition.face_locations(img_rgb, number_of_times_to_upsample=1, model="hog")
+
                 if not face_locs:
                     errors.append(f"Image {i+1}: No face detected")
                     continue
@@ -120,12 +196,14 @@ class FaceRecognizer:
                 best_idx = int(np.argmax(areas))
                 encodings.append(face_encs[best_idx])
 
-                # Save image
+                # Save image (convert RGB back to BGR for cv2.imwrite)
+                import cv2
                 img_path = str(person_img_dir / f"face_{i}.jpg")
-                cv2.imwrite(img_path, img_bgr)
+                cv2.imwrite(img_path, cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR))
                 saved_paths.append(img_path)
 
             except Exception as e:
+                logger.error(f"Error processing image {i+1} for {name}: {e}", exc_info=True)
                 errors.append(f"Image {i+1}: {str(e)}")
 
         if not encodings:
@@ -151,7 +229,11 @@ class FaceRecognizer:
 
     def add_images_to_person(self, person_id: str, image_bytes_list: list[bytes]) -> dict:
         """Add more face images to an existing person."""
-        import face_recognition
+        try:
+            import face_recognition
+        except (Exception, SystemExit, BaseException) as e:
+            logger.error(f"Failed to import face_recognition: {e}")
+            return {"success": False, "errors": [f"Face recognition engine unavailable: {e}"]}
 
         person = next((p for p in self._persons if p["id"] == person_id), None)
         if not person:
@@ -166,15 +248,14 @@ class FaceRecognizer:
 
         for i, img_bytes in enumerate(image_bytes_list):
             try:
-                nparr = np.frombuffer(img_bytes, np.uint8)
-                import cv2
-                img_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-                if img_bgr is None:
+                img_rgb = _to_rgb_u8(img_bytes)
+                if img_rgb is None:
                     errors.append(f"Image {i+1}: Could not decode")
                     continue
-                img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
 
                 face_locs = face_recognition.face_locations(img_rgb, model="hog")
+                if not face_locs:
+                    face_locs = face_recognition.face_locations(img_rgb, number_of_times_to_upsample=1, model="hog")
                 if not face_locs:
                     errors.append(f"Image {i+1}: No face detected")
                     continue
@@ -187,10 +268,12 @@ class FaceRecognizer:
                 best_idx = int(np.argmax(areas))
                 person["encodings"].append(face_encs[best_idx])
 
+                import cv2
                 img_path = str(person_img_dir / f"face_{existing_count + i}.jpg")
-                cv2.imwrite(img_path, img_bgr)
+                cv2.imwrite(img_path, cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR))
                 person["image_paths"].append(img_path)
                 encodings_added += 1
+
 
             except Exception as e:
                 errors.append(f"Image {i+1}: {str(e)}")

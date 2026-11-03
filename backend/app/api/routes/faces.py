@@ -39,9 +39,11 @@ async def add_person(
     image_bytes_list = [await img.read() for img in images]
     result = fr.add_person(name.strip(), image_bytes_list)
     if not result["success"]:
+        first_err = result["errors"][0] if result.get("errors") else "No valid face detected in any image"
+        logger.error(f"Failed to register person '{name}': {result.get('errors')}")
         raise HTTPException(
             status_code=400,
-            detail={"message": "No valid face detected in any image", "errors": result["errors"]}
+            detail={"message": first_err, "errors": result.get("errors", [])}
         )
     return result
 

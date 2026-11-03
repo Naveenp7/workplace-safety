@@ -31,6 +31,7 @@ if not exist "venv" (
 )
 
 call venv\Scripts\activate.bat
+pip install setuptools "numpy<2.0" --quiet
 
 :: Install dlib first (pinned to version with full Windows prebuilt wheels)
 echo.
