@@ -70,3 +70,10 @@ htmlcov/
 # Snapshots
 backend/snapshots/*
 !backend/snapshots/.gitkeep
+
+# SafetyAI runtime data (database, snapshots, face data, secret key) - never commit
+backend/data/
+backend/demo_data/
+backend/models/cache/
+backend/models/*.part
+backend/face_data/
