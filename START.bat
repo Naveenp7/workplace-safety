@@ -1,28 +1,25 @@
 @echo off
-title Workplace Safety - Starting...
+setlocal EnableExtensions
+title SafetyAI - RUNNING  (close this window to stop)
+cd /d "%~dp0"
 
-echo Starting Workplace Safety System...
+if not exist "%~dp0backend\venv\setup_ok.txt" (
+    echo SafetyAI is not set up on this computer yet - starting the one-time setup...
+    call "%~dp0setup.bat"
+    if not exist "%~dp0backend\venv\setup_ok.txt" exit /b 1
+)
+
+rem Already running? Just open the dashboard.
+netstat -ano | findstr /R /C:":8000 .*LISTENING" >nul
+if not errorlevel 1 (
+    echo SafetyAI is already running - opening the dashboard...
+    start "" http://localhost:8000
+    timeout /t 3 >nul
+    exit /b 0
+)
+
+"%~dp0backend\venv\Scripts\python.exe" "%~dp0backend\run.py"
+
 echo.
-
-:: Start backend
-echo [1/2] Starting backend server...
-cd /d "%~dp0backend"
-call venv\Scripts\activate.bat
-start "Backend" cmd /k "uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"
-
-timeout /t 3 >nul
-
-:: Start frontend
-echo [2/2] Starting frontend...
-cd /d "%~dp0frontend"
-start "Frontend" cmd /k "npm run dev"
-
-echo.
-echo ============================================
-echo   App is starting!
-echo   Open your browser at: http://localhost:5173
-echo   Backend API running at: http://localhost:8000
-echo ============================================
-echo.
-echo Close the two terminal windows to stop the app.
-pause
+echo SafetyAI has stopped. You can close this window.
+timeout /t 5 >nul

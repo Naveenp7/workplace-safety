@@ -48,7 +48,8 @@ ml/datasets/*.zip
 # Node
 node_modules/
 frontend/node_modules/
-frontend/dist/
+# frontend/dist is shipped pre-built so the site PC needs no Node.js
+!frontend/dist/
 
 # Logs
 *.log
@@ -70,3 +71,13 @@ htmlcov/
 # Snapshots
 backend/snapshots/*
 !backend/snapshots/.gitkeep
+
+# SafetyAI runtime data (database, snapshots, face data, secret key) - never commit
+backend/data/
+backend/demo_data/
+backend/models/cache/
+backend/models/*.part
+backend/face_data/
+
+# Shareable package (build output)
+SafetyAI.zip

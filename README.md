@@ -1,412 +1,320 @@
-# 🛡️ Smart Workplace Safety Intelligence Platform
+<div align="center">
 
-**AI-Powered Real-Time Workplace Safety Monitoring System**
+<img src="docs/user-guide/img/icon.png" alt="SafetyAI logo" width="96" height="96">
 
-An advanced computer vision platform that leverages deep learning (YOLOv8) to monitor workplace environments in real-time, detect Personal Protective Equipment (PPE) compliance, identify potential obstacles and hazards, and generate safety events — all through an intuitive, professional dashboard.
+# SafetyAI
 
-> **Current Status: Phase 1 Complete (~40% of planned functionality)**
-> Core video monitoring, PPE detection, obstacle detection, and safety zone management are fully operational.
+### Every worker in PPE. Every risk spotted early.
 
----
+**Real-time AI safety monitoring for construction and industrial sites.**<br>
+Runs on an ordinary laptop. No cloud, no GPU, no subscription.
 
-## 🏗️ Architecture
+[![Python](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React_18-dashboard-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![YOLOv8](https://img.shields.io/badge/YOLOv8-detection-111F68)](https://github.com/ultralytics/ultralytics)
+[![OpenVINO](https://img.shields.io/badge/OpenVINO-Intel_GPU%2FCPU-0071C5?logo=intel&logoColor=white)](https://github.com/openvinotoolkit/openvino)
+[![Tests](https://img.shields.io/badge/tests-45_passing-2ea44f)](#-tests)
+[![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux_%7C_macOS-lightgrey)](#-quick-start)
 
-```mermaid
-graph TD
-    subgraph Input
-        A1["📹 Video Upload"] --> B
-        A2["📷 Webcam Feed"] --> B
-        A3["🔌 RTSP Stream<br/>(Phase 2)"] -.-> B
-    end
+[**Quick start**](#-quick-start) ·
+[**Features**](#-features) ·
+[**Screenshots**](#-screenshots) ·
+[**How it works**](#-how-it-works) ·
+[**Performance**](#-performance) ·
+[**User guide (PDF)**](SafetyAI_Setup_and_User_Guide.pdf)
 
-    B["Video Ingestion<br/>(OpenCV)"] --> C["Frame Preprocessor"]
-    C --> D["🧠 YOLOv8n Detection Engine"]
+<br>
 
-    D --> E["Detection Pipeline"]
-    E --> F["PPE Analyzer<br/>Helmet + Vest"]
-    E --> G["Obstacle Analyzer<br/>Zone Intersection"]
-    E --> H["Detection Tracker<br/>Temporal Persistence"]
+<img src="docs/user-guide/img/00_hero.jpg" alt="SafetyAI dashboard" width="92%">
 
-    F --> I["Safety Event Engine"]
-    G --> I
-    H --> I
-
-    I --> J["📊 Database<br/>(SQLite)"]
-    I --> K["⚡ WebSocket Hub"]
-
-    K --> L["🖥️ React Dashboard"]
-    J --> L
-
-    style D fill:#fff3e0,stroke:#f59e0b
-    style I fill:#fce4ec,stroke:#ef4444
-    style L fill:#e3f2fd,stroke:#3b82f6
-```
+</div>
 
 ---
 
-## ✨ Features (Phase 1)
+## 💡 Why SafetyAI?
 
-| Feature | Status | Description |
-|---------|--------|-------------|
-| **Real-Time Video Processing** | ✅ | Upload videos or connect webcam for live processing |
-| **YOLO Object Detection** | ✅ | YOLOv8n for fast, accurate object detection |
-| **Worker Detection** | ✅ | Detect and count workers in video frames |
-| **PPE Detection** | ✅ | Identify helmets and safety vests |
-| **PPE Compliance Analysis** | ✅ | Per-worker compliance status (Compliant / Helmet Missing / Vest Missing / Violation) |
-| **Safety Zone Management** | ✅ | Draw rectangular zones on canvas, configure thresholds |
-| **Obstacle Detection** | ✅ | Detect objects in safety zones with temporal persistence |
-| **Real-Time Dashboard** | ✅ | WebSocket-driven live monitoring with bounding boxes |
-| **Event Detection & Logging** | ✅ | Automatic event creation with snapshot capture |
-| **Performance Monitoring** | ✅ | Real FPS, inference latency, worker count |
-| **GPU Acceleration** | ✅ | Auto-detects CUDA GPU, falls back to CPU |
+Most site-safety AI products are expensive cloud services that need special cameras and powerful GPUs. SafetyAI is different:
+
+| | |
+|---|---|
+| 💻 **Runs on what you have** | Any Windows laptop or PC. On Intel laptops it uses the built-in graphics through OpenVINO: about **57 ms per frame**. |
+| 📷 **Uses the cameras you have** | Laptop webcams, old Android phones (no app needed, just scan a QR code), CCTV/RTSP cameras, or video files. |
+| 🔒 **Private by design** | Video, faces and events never leave the computer. No account, no internet needed after setup. |
+| 🆓 **Free to run** | Open-source models and free alert channels (dashboard pop-ups and WhatsApp). |
+| 🧑‍🔧 **Made for non-technical users** | One-click `setup.bat`, Start/Stop icons on the Desktop, and a [34-page illustrated guide](SafetyAI_Setup_and_User_Guide.pdf). |
 
 ---
 
-## 🛠️ Technology Stack
+## ✨ Features
 
-| Layer | Technology |
-|-------|-----------|
-| **AI / Detection** | Python, Ultralytics YOLOv8, OpenCV, PyTorch |
-| **Backend** | FastAPI, SQLAlchemy 2.0, Pydantic v2, WebSockets |
-| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS |
-| **Database** | SQLite (PostgreSQL-ready via SQLAlchemy) |
-| **Geometry** | Shapely (zone intersection calculations) |
-| **Deployment** | Docker, Docker Compose |
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⛑️ PPE compliance
+Every person on every camera is checked for a **helmet** and a **safety vest**. A helmet only counts on the head and a vest only on the torso, so a helmet held in the hand is not "PPE OK".
+
+### 🚧 Safety zones
+Draw areas on the camera image:
+- **PPE required**: alert when PPE is missing inside.
+- **Restricted / no entry**: with a list of allowed workers.
+- **Walkway**: alert when something blocks it too long.
+- **Work area**: names the place in alerts and reports.
+
+### 🧍 Pose analytics
+**Fall detection**, prolonged **unsafe bending**, and zone checks based on where a person's **feet** are, not just their box.
+
+### 🙂 Face recognition
+Register workers with 3–5 photos. Alerts then say **who** it was: *"Ravi in Loading bay is not wearing: Helmet"*.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔔 Supervisor alerts
+- Dashboard pop-up with sound and desktop notification.
+- **WhatsApp** messages (free, via CallMeBot).
+- Optional webhook for n8n, Zapier, Home Assistant…
+
+Each supervisor can cover the whole site or only certain zones, cameras, severities and event types.
+
+### 🗂️ Events workflow
+Each event has a full-scene snapshot and a close-up, plus cooldowns and de-duplication. Handle it with **Acknowledge / Resolve / False alarm** and notes, then export to CSV.
+
+### 📊 Analytics
+Compliance trend, events per day, movement and violation **heatmaps**, a day × hour **risk grid**, riskiest zones, a **7-day forecast**, written insights and a printable report.
+
+### 👥 Users and roles
+**Admin**, **Supervisor** and **Viewer** roles. Hashed passwords, JWT sessions, and a forced password change on first sign-in.
+
+</td>
+</tr>
+</table>
 
 ---
 
-## 📋 Prerequisites
+## 📸 Screenshots
 
-- **Python** 3.11+
-- **Node.js** 20+
-- **Git**
-- **(Optional)** NVIDIA GPU with CUDA for accelerated inference
-- **(Optional)** Docker & Docker Compose
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/live.jpg" alt="Live view"><br><sub><b>Live view:</b> every person is boxed, with their PPE state</sub></td>
+<td width="50%"><img src="docs/screenshots/zones.jpg" alt="Safety zones"><br><sub><b>Safety zones:</b> click corners on the camera picture</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/events.jpg" alt="Events"><br><sub><b>Events:</b> photo evidence, filters and CSV export</sub></td>
+<td><img src="docs/screenshots/analytics.jpg" alt="Analytics"><br><sub><b>Analytics:</b> trends, forecast and written insights</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/cameras.jpg" alt="Cameras"><br><sub><b>Cameras:</b> webcams, phones, CCTV and video files</sub></td>
+<td><img src="docs/screenshots/dashboard-dark.jpg" alt="Dark theme"><br><sub><b>Dark theme:</b> one click in the sidebar</sub></td>
+</tr>
+</table>
+
+**Colour legend on the video:** 🟩 full PPE · 🟧 one item missing · 🟥 helmet and vest missing · ⬜ still checking · 🟪 fall / recognised name.
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick start
 
-### 1. Clone & Setup
+### Windows (recommended): three double-clicks
+
+> 📘 **Non-technical users:** follow the illustrated [Setup and User Guide (PDF)](SafetyAI_Setup_and_User_Guide.pdf).
+
+| Step | Do this | What happens |
+|:---:|---|---|
+| **1** | Double-click **`setup.bat`** *(once per computer)* | Installs Python 3.11 if it's missing, CPU-only PyTorch and the AI models, optimises the models for this PC, and puts **SafetyAI - Start** / **SafetyAI - Stop** icons on the Desktop. Takes 10–20 min. |
+| **2** | Double-click **SafetyAI - Start** | One window runs everything and the browser opens **http://localhost:8000**. |
+| **3** | Sign in as **`admin` / `admin123`** | You are asked to choose your own password. |
+| **■** | Double-click **SafetyAI - Stop** | Everything shuts down. Your data is kept. |
+
+Then set up the site in this order: **Cameras → Safety zones → Workers & faces → Supervisors & alerts → Users & roles**.
+
+**Good to know**
+- No C++ compiler, no dlib and no Node.js are needed. The dashboard is pre-built in `frontend/dist`.
+- Phones stream over **https://&lt;this-pc-ip&gt;:8443**, using a self-signed certificate that is created automatically. Use **Cameras → Connect phone** to get a QR code.
+- Forgot the admin password? Run **`RESET_PASSWORD.bat`**.
+- No camera to hand? **`DEMO.bat`** starts a simulated site with moving workers, one of them without a helmet. Demo data is kept separately in `backend/demo_data`.
+
+### Linux / macOS / manual
 
 ```bash
-git clone <repository-url>
-cd workplace-safety
+git clone https://github.com/Naveenp7/workplace-safety.git
+cd workplace-safety/backend
 
-# Copy environment config
-cp .env.example .env
+python -m venv venv && source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+python scripts/download_models.py                        # fetches only the files that are missing
+
+python run.py                                            # dashboard: http://localhost:8000
+                                                         # phones:    https://<your-ip>:8443
 ```
 
-### 2. Backend Setup
-
-```bash
-# Create virtual environment
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# Linux/Mac
-source venv/bin/activate
-
-# Install dependencies
-pip install -r backend/requirements.txt
-
-# Download YOLOv8n model (auto-downloads on first run)
-python scripts/download_model.py
-```
-
-### 3. Frontend Setup
+<details>
+<summary><b>Frontend development (hot reload)</b></summary>
 
 ```bash
 cd frontend
 npm install
-cd ..
+npm run dev:https        # http://localhost:3000, proxied to the backend on :8000
+npm run build            # updates frontend/dist, which the backend serves
 ```
+</details>
 
-### 4. Run the Application
+<details>
+<summary><b>Configuration (<code>backend/.env</code>)</b></summary>
 
-**Terminal 1 — Backend:**
-```bash
-cd backend
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
+Copy `backend/.env.example` to `backend/.env`. The most useful options:
 
-**Terminal 2 — Frontend:**
-```bash
-cd frontend
-npm run dev
-```
+| Variable | Default | Meaning |
+|---|---|---|
+| `DEVICE` | `auto` | `auto`, `cpu`, `gpu` (Intel iGPU via OpenVINO) or `cuda` |
+| `INFERENCE_THREADS` | `min(4, cores)` | CPU threads used for inference |
+| `HTTP_PORT` | `8000` | Dashboard port |
+| `PHONE_HTTPS_PORT` | `8443` | HTTPS port for phone cameras |
 
-**Open:** [http://localhost:3000](http://localhost:3000)
-
-### Docker Setup (Alternative)
-
-```bash
-cd docker
-docker-compose up --build
-```
-
-Access at [http://localhost:3000](http://localhost:3000)
+Everything else (PPE rules, zones, thresholds, performance mode) is set in the app under **Settings**, with no restart needed.
+</details>
 
 ---
 
-## 📖 How to Use
+## 📷 Connecting cameras
 
-### Upload a Video
-1. Navigate to **Cameras** page
-2. Click **Upload Video** → select an `.mp4` file
-3. Navigate to **Live Monitoring**
-4. Select **Video File** mode → click **Start Detection**
+| Camera | How |
+|---|---|
+| 💻 Laptop / USB webcam | *Laptop / USB webcam*, index `0` (or `1` for a second camera) |
+| 📱 Any phone, **no app** | Add a *Phone browser* camera → **Connect phone** → scan the QR code. The link only streams into that one camera and expires after 24 h |
+| 📱 Android, IP Webcam app | Tap *Start server* in the app and enter the address it shows, e.g. `192.168.1.23:8080` |
+| 📱 DroidCam | Enter `192.168.1.23:4747` |
+| 🎥 CCTV / NVR | `rtsp://user:pass@IP:554/...`. Use the **sub-stream** for speed (Hikvision `/Streaming/Channels/102`, Dahua `/cam/realmonitor?channel=1&subtype=1`) |
+| 🎞️ Video file | Upload it. It plays in real time and loops |
 
-### Use Webcam
-1. Navigate to **Live Monitoring**
-2. Select **Webcam** mode → click **Start Detection**
-3. Detection starts immediately on default camera (index 0)
-
-### Create a Safety Zone
-1. Navigate to **Safety Zones**
-2. Click **Create Zone**
-3. Draw a rectangle on the canvas (click and drag)
-4. Configure: name, type, overlap threshold, persistence frames
-5. Click **Save Zone**
-6. Zones are automatically used during detection
-
-### Monitor Safety Events
-1. Events are automatically created when:
-   - A worker is detected without PPE (helmet/vest)
-   - An object persists inside a safety zone
-2. View events on **Events** page or in the monitoring sidebar
-3. Events include timestamps, severity, and snapshot images
+Phones and the PC must be on the **same Wi-Fi**. **Test connection** shows a preview before you save.
 
 ---
 
-## 🔌 API Reference
+## 🧠 How it works
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/health` | System health check |
-| `POST` | `/api/video/upload` | Upload video file |
-| `POST` | `/api/detection/start` | Start detection on source |
-| `POST` | `/api/detection/stop` | Stop detection |
-| `GET` | `/api/detection/status` | Current detection status |
-| `GET` | `/api/events` | List safety events (filterable) |
-| `GET` | `/api/events/{id}` | Get event details |
-| `GET` | `/api/events/stats/summary` | Event statistics |
-| `GET` | `/api/zones` | List safety zones |
-| `POST` | `/api/zones` | Create safety zone |
-| `PUT` | `/api/zones/{id}` | Update zone |
-| `DELETE` | `/api/zones/{id}` | Delete zone |
-| `GET` | `/api/cameras` | List cameras/sources |
-| `POST` | `/api/cameras` | Add camera |
-| `GET` | `/api/settings` | System settings |
-| `GET` | `/api/settings/system-status` | System status |
-| `WS` | `/ws/detection` | Real-time detection stream |
+```mermaid
+flowchart LR
+    A[📷 Cameras<br>webcam · phone · RTSP · file] --> B[Capture threads<br>newest frame only]
+    B --> C[Inference manager<br>OpenVINO · ONNX · torch]
+    C --> D[YOLOv8n-pose<br>people + 17 keypoints]
+    C --> E[PPE model<br>helmet · vest · no-helmet · no-vest]
+    C --> F[YOLOv8n<br>walkway objects]
+    D & E & F --> G[Tracker + PPE association<br>head/torso regions, smoothing]
+    G --> H[Zones · falls · posture]
+    G --> I[YuNet + SFace<br>face identity]
+    H & I --> J[Event engine<br>cooldown, de-dup, snapshots]
+    J --> K[(SQLite)]
+    J --> L[🔔 Dashboard · WhatsApp · webhook]
+    K --> M[React dashboard<br>WebSocket live video]
+```
 
-Full API docs available at: [http://localhost:8000/docs](http://localhost:8000/docs) (Swagger UI)
+| Stage | Model / method |
+|---|---|
+| People + 17 body keypoints | YOLOv8n-pose |
+| Helmet / vest / no-helmet / no-vest | YOLOv8 construction-PPE model |
+| Walkway obstructions | YOLOv8n (COCO) |
+| Faces | OpenCV **YuNet** detector + **SFace** recogniser (128-d, cosine similarity). No dlib |
+
+**Why it's accurate**
+- **Body-aware PPE matching.** Helmets are matched to the **head region** taken from the keypoints, and vests to the **torso region**. Matching is one-to-one, so two workers can never share one helmet. *No-helmet* and *no-vest* detections count as negative evidence.
+- **No flicker alarms.** Each tracked worker has a smoothed score per PPE item with hysteresis, plus a *must last N seconds* rule. One missed frame never raises an alarm.
+- **Stable identities.** A face name needs several matching votes before it is assigned, so one bad frame can't produce a wrong name.
 
 ---
 
-## 🧠 How Detection Works
+## ⚡ Performance
 
-### PPE Detection
+Measured on a 12th-gen Intel i5-1240P laptop (Iris Xe graphics). Time per analysed frame, all models running:
 
-```
-1. YOLO detects all objects in frame
-2. Filter for "person" detections
-3. Filter for "helmet" and "safety-vest" detections
-4. For each worker: find nearby PPE items using bounding box IoU/proximity
-5. Determine compliance status:
-   - Helmet ✅ + Vest ✅ → COMPLIANT
-   - Helmet ❌ + Vest ✅ → HELMET MISSING
-   - Helmet ✅ + Vest ❌ → VEST MISSING  
-   - Helmet ❌ + Vest ❌ → VIOLATION
-```
+| Mode | Before tuning (ONNX, all cores) | **Now (OpenVINO, integrated GPU)** |
+|---|---:|---:|
+| Speed | ~600 ms | **~40 ms** |
+| Balanced *(default)* | ~720 ms | **~57 ms** |
+| Accuracy | ~1000 ms | **~85 ms** |
 
-> **Note:** The base YOLOv8n model (COCO) detects persons but doesn't include helmet/vest classes. For full PPE detection, a fine-tuned model on a PPE dataset is needed. The training pipeline is included in `ml/training/`.
+**How it stays fast**
+- One inference thread serves every camera in turn, and each camera has its own analysis-fps limit (8–12 fps is plenty).
+- Capture threads keep only the newest frame, so lag never builds up.
+- Models are exported to **OpenVINO** (Intel GPU/CPU) or **ONNX Runtime**. Each backend is tested at start-up, with automatic fallback.
+- Inference uses about 4 threads, not every core. On hybrid laptop CPUs, using all cores is 2–4× *slower*.
+- Compiled models are cached, so after the first start they load in about 1 second.
+- Object detection and face recognition run only as often as needed.
 
-### Obstacle Detection
-
-```
-1. YOLO detects all objects (excluding persons and PPE items)
-2. For each non-person object:
-   a. Compute bounding box intersection with each active safety zone
-   b. Calculate overlap ratio using Shapely geometry
-   c. If overlap ≥ threshold → potential obstacle
-3. Temporal persistence:
-   a. Track object across consecutive frames
-   b. Only generate event if object persists for N frames
-   c. Event cooldown prevents duplicate alerts
-```
-
-### Safety Zone Logic
-
-```
-Zone (normalized polygon) × Frame dimensions → Scaled polygon
-Object bbox → Shapely box
-Intersection area / Object area = Overlap ratio
-If overlap ≥ threshold AND persistence ≥ N frames → OBSTACLE EVENT
-```
+Run `python backend/scripts/benchmark.py` to measure your own machine. Choose **Speed / Balanced / Accuracy** in **Settings → Performance**.
 
 ---
 
-## 📊 Model Information
-
-| Property | Value |
-|----------|-------|
-| **Model** | YOLOv8n (Ultralytics) |
-| **Base Training** | COCO dataset (80 classes) |
-| **Input Size** | 640 × 640 |
-| **Architecture** | CSPDarknet backbone |
-| **Parameters** | ~3.2M |
-| **Inference** | ~15-45 FPS (CPU) / ~60-120 FPS (GPU) |
-
-### Training Your Own Model
-
-```bash
-cd ml/training
-python train.py --data path/to/data.yaml --model yolov8n.pt --epochs 100
-```
-
-See `ml/datasets/README.md` for dataset preparation instructions.
-
-### Evaluation
-
-```bash
-cd ml/evaluation
-python evaluate.py --model path/to/best.pt --data path/to/data.yaml
-```
-
-> **Important:** Model performance metrics are only reported after actual evaluation. No metrics are fabricated.
-
----
-
-## ⚙️ Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `DATABASE_URL` | `sqlite+aiosqlite:///./safety_intelligence.db` | Database connection |
-| `MODEL_PATH` | `yolov8n.pt` | Path to YOLO model weights |
-| `MODEL_CONFIDENCE_THRESHOLD` | `0.5` | Minimum detection confidence |
-| `MODEL_DEVICE` | `auto` | Device: `auto`, `cuda`, `cpu` |
-| `PPE_CONFIDENCE_THRESHOLD` | `0.45` | PPE detection threshold |
-| `OBSTACLE_PERSISTENCE_FRAMES` | `10` | Frames before obstacle alert |
-| `OBSTACLE_ZONE_OVERLAP_THRESHOLD` | `0.3` | Zone overlap ratio |
-| `EVENT_COOLDOWN_SECONDS` | `30` | Cooldown between duplicate events |
-| `VIDEO_FPS_LIMIT` | `30` | Max processing FPS |
-| `WS_FRAME_QUALITY` | `70` | WebSocket JPEG quality (0-100) |
-
----
-
-## 📂 Project Structure
+## 🗂️ Project layout
 
 ```
-workplace-safety/
-├── backend/                    # FastAPI backend
+├── setup.bat · START.bat · STOP.bat · DEMO.bat · RESET_PASSWORD.bat   one-click scripts (Windows)
+├── SafetyAI_Setup_and_User_Guide.pdf                                  illustrated guide for end users
+├── backend/
+│   ├── run.py              starts the dashboard (:8000) and phone HTTPS (:8443) in one process
 │   ├── app/
-│   │   ├── api/routes/         # REST API endpoints
-│   │   ├── core/               # Logging, security
-│   │   ├── database/           # SQLAlchemy session, init
-│   │   ├── detection/          # YOLO engine, PPE analyzer, obstacle analyzer, tracker
-│   │   ├── models/             # Database models
-│   │   ├── schemas/            # Pydantic schemas
-│   │   ├── services/           # Business logic (detection, events, zones)
-│   │   └── video/              # Video processing, frame utilities
-│   └── requirements.txt
-├── frontend/                   # React + TypeScript frontend
-│   ├── src/
-│   │   ├── components/         # UI components (layout, monitoring, dashboard, zones)
-│   │   ├── hooks/              # React hooks (WebSocket, API)
-│   │   ├── pages/              # Page components (6 pages)
-│   │   ├── services/           # API client
-│   │   ├── types/              # TypeScript interfaces
-│   │   └── utils/              # Formatting utilities
-│   └── package.json
-├── ml/                         # Machine learning pipeline
-│   ├── datasets/               # Dataset documentation
-│   ├── training/               # Training scripts + config
-│   ├── evaluation/             # Model evaluation
-│   ├── inference/              # Benchmarking
-│   └── models/                 # Model weights (.gitignored)
-├── docker/                     # Docker configuration
-├── docs/                       # Documentation
-├── configs/                    # Default configuration
-├── scripts/                    # Setup and utility scripts
-├── tests/                      # Test suites
-├── .env.example                # Environment template
-└── README.md
+│   │   ├── api/            REST + WebSocket routes (auth, cameras, zones, events, workers, supervisors, analytics)
+│   │   ├── vision/         detector, tracker, PPE logic, pose/fall, zones, faces, annotation
+│   │   ├── streaming/      capture threads, per-camera pipeline, inference manager, WebSocket hub
+│   │   ├── services/       event engine, notifier, analytics/forecast, settings, workers
+│   │   └── models/         SQLAlchemy models (SQLite, WAL mode)
+│   ├── scripts/            demo, model download/prepare, benchmark, admin reset
+│   └── models/             model weights (+ cache/ with optimised exports)
+├── frontend/               React 18 + TypeScript + Tailwind dashboard (pre-built in dist/)
+├── docs/                   user-guide sources (HTML → PDF) and screenshots
+└── tests/backend/          pytest: vision unit tests, end-to-end API/pipeline tests, real-model tests
 ```
 
 ---
 
-## 📊 Current Implementation: 40%
+## 🧪 Tests
 
-### ✅ Implemented (Phase 1)
-- Video input (upload + webcam)
-- Frame preprocessing
-- YOLOv8 detection engine
-- Worker detection
-- Initial PPE detection pipeline
-- PPE compliance logic (4 states)
-- Safety zone drawing + configuration
-- Obstacle detection with zone intersection
-- Temporal persistence tracking
-- Event generation + deduplication
-- Event storage with snapshots
-- Real-time WebSocket dashboard
-- Performance metrics (real FPS/latency)
-- 6-page professional UI
+```bash
+python -m pytest tests -q        # 45 passed
+```
 
-### 🔮 Planned (Remaining 60%)
-
-| Phase | Features |
-|-------|----------|
-| **Phase 2** | Advanced PPE (gloves, goggles, masks), fall detection via pose estimation, unsafe behavior detection, restricted area monitoring |
-| **Phase 3** | IoT sensor integration (gas, smoke, temperature), sensor fusion |
-| **Phase 4** | Advanced analytics, compliance reports, historical trends, predictive safety |
-| **Phase 5** | Face anonymization, RBAC authentication, multi-camera management, multi-site deployment, TensorRT optimization |
+The end-to-end tests run the real server, capture, pipeline, events, snapshots, notifications, analytics and WebSocket stream. They use a scripted detector and a synthetic video, so no camera or GPU is needed. The real-model tests check helmet, vest and face detection on sample images.
 
 ---
 
-## ⚠️ Known Limitations
+## 🔐 Security and privacy
 
-1. **PPE Classes**: Base COCO model detects persons but not helmets/vests specifically. Fine-tuning on a PPE dataset is required for accurate PPE detection.
-2. **Obstacle Types**: Limited to COCO object classes. Custom training needed for specific industrial objects.
-3. **Single Stream**: Currently processes one video source at a time. Multi-camera is architecturally supported but not implemented.
-4. **Settings**: Configuration changes require `.env` file edit and restart. Live settings UI is Phase 2.
-5. **No Authentication**: No user login or role-based access control (Phase 5).
-6. **CPU Performance**: On CPU-only machines, expect 5-15 FPS. GPU recommended for real-time performance.
-
----
-
-## 🎓 Academic Documentation
-
-Every feature in this system can be explained through:
-
-| Aspect | Description |
-|--------|-------------|
-| **WHAT** | What the feature does |
-| **WHY** | Why it's needed for workplace safety |
-| **HOW** | Technical method used (YOLO, IoU, Shapely, WebSocket, etc.) |
-| **INPUT** | Data the feature receives |
-| **OUTPUT** | What it produces |
-| **LIMITATION** | Current constraints |
-| **FUTURE** | Planned improvements in remaining phases |
-
-Detailed methodology documents available in `docs/`:
-- [Architecture](docs/architecture.md)
-- [PPE Detection Methodology](docs/ppe_detection.md)
-- [Obstacle Detection Methodology](docs/obstacle_detection.md)
-- [API Documentation](docs/api.md)
-- [Future Roadmap](docs/roadmap.md)
+- Everything stays on your computer: video, snapshots, faces and the database live in `backend/`.
+- The default admin password **must** be changed on first sign-in.
+- Session tokens are signed with a random key created at first start (`backend/data/secret.key`).
+- Phone camera links are single-camera, signed and expire after 24 h.
+- `backend/data`, snapshots, uploads and face data are git-ignored, because they contain personal data. **Never commit them.**
 
 ---
 
-## 📜 License
+## 🤝 Contributing
 
-MIT License — see [LICENSE](LICENSE) for details.
+Contributions are welcome: bug reports, new camera types, better models and translations.
 
-## 🙏 Acknowledgments
+1. Fork the repo and create a branch: `git checkout -b feature/my-idea`
+2. Run the tests: `python -m pytest tests -q`
+3. If you changed the dashboard, rebuild it: `cd frontend && npm run build`
+4. Open a pull request describing **what** changed and **why**.
 
-- [Ultralytics](https://ultralytics.com/) for YOLOv8
-- [FastAPI](https://fastapi.tiangolo.com/) framework
-- [Tailwind CSS](https://tailwindcss.com/) for styling
-- Open-source PPE detection datasets from the research community
+---
+
+## 🙏 Built with
+
+[Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics) ·
+[OpenVINO](https://github.com/openvinotoolkit/openvino) ·
+[ONNX Runtime](https://onnxruntime.ai/) ·
+[OpenCV (YuNet, SFace)](https://github.com/opencv/opencv_zoo) ·
+[FastAPI](https://fastapi.tiangolo.com/) ·
+[SQLAlchemy](https://www.sqlalchemy.org/) ·
+[React](https://react.dev/) ·
+[Vite](https://vitejs.dev/) ·
+[Tailwind CSS](https://tailwindcss.com/) ·
+[Recharts](https://recharts.org/) ·
+[CallMeBot](https://www.callmebot.com/)
+
+<div align="center">
+<br>
+<sub>Made to keep people safe at work. ⛑️</sub>
+</div>

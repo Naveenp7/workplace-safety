@@ -1,20 +1,16 @@
 from __future__ import annotations
+
 import logging
 import sys
 
+
 def setup_logging(level: str = "INFO") -> None:
-    """Setup structured logging with configurable level."""
-    logging_level = getattr(logging, level.upper(), logging.INFO)
-    
     logging.basicConfig(
-        level=logging_level,
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        handlers=[
-            logging.StreamHandler(sys.stdout)
-        ]
+        level=getattr(logging, level.upper(), logging.INFO),
+        format="%(asctime)s | %(levelname)-7s | %(name)s | %(message)s",
+        datefmt="%H:%M:%S",
+        handlers=[logging.StreamHandler(sys.stdout)],
+        force=True,
     )
-    
-    # Set third-party loggers to a higher level to reduce noise
-    logging.getLogger("uvicorn").setLevel(logging_level)
-    logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
-    logging.getLogger("ultralytics").setLevel(logging.WARNING)
+    for noisy in ("sqlalchemy.engine", "ultralytics", "httpx", "httpcore", "multipart", "PIL"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)

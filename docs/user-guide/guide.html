@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SafetyAI – Setup and User Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  @page dark { margin: 0; }
+  :root { --ink:#0f172a; --text:#334155; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc; --brand:#facc15; --brand-d:#ca8a04; --red:#e11d48; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", "Segoe UI Variable Text", Arial, sans-serif; color: var(--text); font-size: 11pt; line-height: 1.6; margin: 0; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.2; break-after: avoid; page-break-after: avoid; }
+  h3 { font-size: 13.5pt; margin: 7mm 0 3mm; display: flex; align-items: center; gap: 2.5mm; }
+  h3::before { content: ""; width: 1.6mm; height: 5mm; border-radius: 1mm; background: var(--brand); flex: none; }
+  p { margin: 0 0 3mm; }
+  b { color: var(--ink); font-weight: 650; }
+  i { color: var(--ink); }
+  .page { break-before: page; }
+
+  /* chapter header */
+  h2 { display: flex; align-items: center; gap: 4mm; font-size: 20pt; font-weight: 750; letter-spacing: -.01em;
+       margin: 0 0 5mm; padding: 0 0 4mm; border-bottom: 1px solid var(--line); }
+  h2 .cn { flex: none; width: 13mm; height: 13mm; border-radius: 3.5mm; background: var(--brand); color: var(--ink);
+           display: flex; align-items: center; justify-content: center; font-size: 16pt; font-weight: 800;
+           box-shadow: 0 1.2mm 3mm rgba(202,138,4,.35); }
+  h2 + p, .lead { font-size: 11.5pt; color: var(--muted); }
+
+  /* full-bleed brochure pages (light) */
+  .dark { page: dark; break-before: page; height: 297mm; position: relative; overflow: hidden; color: var(--text);
+          background: radial-gradient(120mm 120mm at 100% 0%, #fef3c7 0%, rgba(254,243,199,0) 70%),
+                      radial-gradient(140mm 140mm at 0% 100%, #fef9c3 0%, rgba(254,249,195,0) 70%), #ffffff; }
+  .dark::before { content: ""; position: absolute; right: -30mm; top: -30mm; width: 120mm; height: 120mm; border-radius: 50%;
+     background: repeating-linear-gradient(-45deg, rgba(234,179,8,.22) 0 5mm, transparent 5mm 10mm); }
+  .dark::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5mm; background: var(--brand); }
+  .cover:first-child { break-before: auto; }
+  .cover .in { position: relative; padding: 24mm 20mm 0 24mm; }
+  .cover .brand { display: flex; align-items: center; gap: 4mm; }
+  .cover .logo { width: 15mm; height: 15mm; }
+  .cover .brand b { font-size: 15pt; } .cover .brand small { display: block; font-size: 7.5pt; letter-spacing: .2em; color: var(--muted); font-weight: 600; }
+  .cover .kicker { margin-top: 18mm; display: inline-block; background: var(--ink); color: var(--brand); font-weight: 700; letter-spacing: .18em;
+                   font-size: 8.5pt; text-transform: uppercase; padding: 1.4mm 3.5mm; border-radius: 10mm; }
+  .cover h1 { color: var(--ink); font-size: 33pt; margin: 5mm 0 3mm; letter-spacing: -.025em; line-height: 1.05; font-weight: 800; }
+  .cover h1 em { font-style: normal; background: linear-gradient(transparent 62%, #fde047 62%); }
+  .cover .who { font-size: 12pt; color: var(--muted); max-width: 125mm; }
+  .cover .hero { position: absolute; left: 24mm; right: 20mm; top: 132mm; }
+  .cover .hero img { width: 100%; border-radius: 4mm; border: 1px solid #e2e8f0; display: block;
+                     box-shadow: 0 10mm 24mm rgba(15,23,42,.18), 0 0 0 2.5mm #fff; }
+  .cover .steps3 { position: absolute; left: 24mm; right: 20mm; bottom: 18mm; display: grid; grid-template-columns: repeat(3,1fr); gap: 5mm; }
+  .cover .steps3 > div { background: #fff; border: 1px solid var(--line); border-top: 1.2mm solid var(--brand); border-radius: 3mm;
+                         padding: 4mm 5mm; box-shadow: 0 2mm 6mm rgba(15,23,42,.06); }
+  .cover .steps3 .n { color: var(--brand-d); font-weight: 800; font-size: 8pt; letter-spacing: .16em; }
+  .cover .steps3 b { display: block; font-size: 12.5pt; margin: 1mm 0; }
+  .cover .steps3 span { font-size: 9pt; color: var(--muted); line-height: 1.45; display: block; }
+  .cover .ver { position: absolute; right: 20mm; top: 28mm; color: var(--muted); font-size: 8.5pt; background: #fff;
+                border: 1px solid var(--line); border-radius: 10mm; padding: 1mm 3.5mm; }
+
+  .part .in { position: relative; padding: 62mm 22mm 0 26mm; }
+  .part .big { font-size: 130pt; font-weight: 800; line-height: .85; letter-spacing: -.05em; color: var(--brand);
+               -webkit-text-stroke: .6mm var(--ink); }
+  .part .n { color: var(--brand-d); font-weight: 800; letter-spacing: .25em; text-transform: uppercase; font-size: 10pt; margin-top: 9mm; }
+  .part h1 { color: var(--ink); font-size: 36pt; margin: 2mm 0 5mm; letter-spacing: -.02em; }
+  .part p { font-size: 12.5pt; color: var(--muted); max-width: 150mm; }
+  .part ul { list-style: none; padding: 5mm 6mm; margin: 10mm 0 0; columns: 2; column-gap: 8mm; max-width: 160mm;
+             background: #fff; border: 1px solid var(--line); border-radius: 4mm; box-shadow: 0 2mm 8mm rgba(15,23,42,.06); }
+  .part li { break-inside: avoid; padding: 2mm 0; border-bottom: 1px solid #f1f5f9; color: var(--ink); font-size: 10.5pt; }
+  .part li span { display: inline-flex; align-items: center; justify-content: center; width: 6.5mm; height: 6.5mm; margin-right: 3mm;
+                  border-radius: 50%; background: #fef9c3; color: var(--ink); font-weight: 800; font-size: 8.5pt; }
+
+  /* contents */
+  .toc { columns: 2; column-gap: 10mm; font-size: 10.5pt; }
+  .toc div { break-inside: avoid; padding: 1.1mm 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .toc div span { display: inline-block; width: 8mm; color: var(--brand-d); font-weight: 800; }
+  .toc .p { font-weight: 800; color: var(--muted); border: 0; padding-top: 4mm; font-size: 9pt; letter-spacing: .15em; }
+  .toc .p:first-child { padding-top: 0; }
+
+  /* steps */
+  .step { display: grid; grid-template-columns: 10mm 1fr; gap: 3.5mm; margin: 0 0 3.2mm; break-inside: avoid; }
+  .step .num { width: 8mm; height: 8mm; border-radius: 50%; background: var(--brand); color: var(--ink); font-weight: 800; font-size: 11pt;
+    display: flex; align-items: center; justify-content: center; margin-top: .3mm; box-shadow: 0 0 0 1.2mm #fef9c3; }
+  .step .txt { padding-top: .6mm; }
+
+  /* figures */
+  figure { margin: 3mm 0 6mm; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 100mm; border-radius: 2.5mm; border: 1px solid #cbd5e1;
+    box-shadow: 0 1.5mm 5mm rgba(15,23,42,.10), 0 0 0 1.5mm #f1f5f9; }
+  figure.small img { max-height: 66mm; }
+  figure.tiny img { max-height: 46mm; }
+  figure.tall img { max-height: 132mm; }
+  figcaption { font-size: 9pt; color: var(--muted); margin-top: 2.5mm; font-style: italic; }
+
+  /* callouts */
+  .note, .warn, .tip { position: relative; border-radius: 3mm; padding: 3.5mm 4.5mm 3.5mm 15mm; margin: 3mm 0 5mm; break-inside: avoid; font-size: 10.5pt; }
+  .note::before, .warn::before, .tip::before { position: absolute; left: 4mm; top: 3.4mm; width: 7mm; height: 7mm; border-radius: 50%;
+     display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11pt; color: #fff; }
+  .tip { background: #ecfdf5; border: 1px solid #a7f3d0; }      .tip::before { content: "✓"; background: #10b981; }
+  .note { background: #eff6ff; border: 1px solid #bfdbfe; }     .note::before { content: "i"; background: #3b82f6; font-family: Georgia, serif; }
+  .warn { background: #fff7ed; border: 1px solid #fed7aa; }     .warn::before { content: "!"; background: #f97316; }
+  .tip > :first-child, .note > :first-child, .warn > :first-child { margin-top: 0; }
+
+  /* tables */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 3mm 0 5mm; font-size: 10pt; break-inside: avoid;
+          border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; }
+  th { background: #f1f5f9; color: var(--ink); text-align: left; padding: 2.4mm 3.5mm; font-weight: 700; font-size: 8.5pt;
+       letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+  td { border-bottom: 1px solid var(--line); padding: 2.4mm 3.5mm; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--ink); }
+
+  .key { display: inline-block; font-family: "Cascadia Mono", Consolas, monospace; background: #f1f5f9; border: 1px solid #cbd5e1;
+         border-bottom-width: .6mm; border-radius: 1.5mm; padding: 0 1.6mm; font-size: 9.5pt; color: var(--ink); line-height: 1.45; }
+  .btn { display: inline-block; background: var(--brand); color: var(--ink); border-radius: 1.5mm; padding: 0 2mm; font-weight: 700; font-size: 10pt; line-height: 1.5; }
+  .dot { display: inline-block; width: 3.2mm; height: 3.2mm; border-radius: 50%; vertical-align: -.3mm; margin-right: 1.5mm; }
+  .card { border: 1px solid var(--line); border-radius: 4mm; padding: 1mm; margin: 4mm 0; break-inside: avoid; }
+  .card table { border: 0; margin: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; align-items: start; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; margin-top: 4mm; }
+  .three > div { border: 1px solid var(--line); border-radius: 4mm; padding: 5mm; text-align: center; background: var(--soft); }
+  .three .big { font-size: 22pt; }
+  .three b { display: block; font-size: 12pt; margin: 1mm 0; }
+  .three span { font-size: 9.5pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ================================================================ COVER -->
+<section class="dark cover">
+  <div class="in">
+    <div class="brand"><img class="logo" src="img/icon.png" alt=""><div><b>SafetyAI</b><small>SITE COMMAND CENTRE</small></div></div>
+    <div class="kicker">Setup &amp; User Guide</div>
+    <h1>Every worker in PPE.<br><em>Every risk spotted early.</em></h1>
+    <div class="who">A simple, picture-by-picture guide for the site computer. No technical knowledge needed: just follow the red numbered boxes in each picture.</div>
+  </div>
+  <div class="ver">Version 2.0 · December 2026</div>
+  <div class="hero"><img src="img/00_hero.jpg" alt=""></div>
+  <div class="steps3">
+    <div><div class="n">01 · ONCE</div><b>setup.bat</b><span>Double-click it the first time on a new computer.</span></div>
+    <div><div class="n">02 · EVERY MORNING</div><b>SafetyAI - Start</b><span>Double-click the icon on the Desktop.</span></div>
+    <div><div class="n">03 · EVERY EVENING</div><b>SafetyAI - Stop</b><span>Double-click the icon on the Desktop.</span></div>
+  </div>
+</section>
+
+<!-- ================================================================ CONTENTS -->
+<section class="page">
+  <h2>What is inside</h2>
+  <div class="toc">
+    <div class="p">PART 1 · INSTALL AND RUN</div>
+    <div><span>1</span>What you need</div>
+    <div><span>2</span>Put the SafetyAI folder on the computer</div>
+    <div><span>3</span>One-time setup</div>
+    <div><span>4</span>Start SafetyAI</div>
+    <div><span>5</span>Sign in for the first time</div>
+    <div><span>6</span>Stop SafetyAI</div>
+    <div><span>7</span>Your daily routine</div>
+    <div><span>8</span>Moving to a new computer</div>
+    <div><span>9</span>If something goes wrong</div>
+    <div class="p">PART 2 · USING THE APP</div>
+    <div><span>10</span>The Dashboard</div>
+    <div><span>11</span>Alerts, light/dark theme and your account</div>
+    <div><span>12</span>Cameras (laptop, phone, CCTV)</div>
+    <div><span>13</span>Safety zones</div>
+    <div><span>14</span>Workers and face recognition</div>
+    <div><span>15</span>Supervisors and alerts</div>
+    <div><span>16</span>Users and roles</div>
+    <div><span>17</span>Settings</div>
+    <div><span>18</span>Live view</div>
+    <div><span>19</span>Events</div>
+    <div><span>20</span>Analytics and reports</div>
+    <div><span>21</span>Quick reference card</div>
+  </div>
+
+  <h3 style="margin-top:6mm">What SafetyAI does</h3>
+    <table>
+    <tr><th style="width:38%">It checks…</th><th>What happens</th></tr>
+    <tr><td>⛑️ Helmet and safety vest</td><td>Every person is checked. If someone has no helmet or vest, an alert is made with a photo.</td></tr>
+    <tr><td>🚫 No-entry zones</td><td>If someone walks into an area you marked as "no entry", you are alerted.</td></tr>
+    <tr><td>🧍 Falls and unsafe bending</td><td>If a worker falls down or bends unsafely for a long time, you are alerted.</td></tr>
+    <tr><td>📦 Blocked walkways</td><td>If an object blocks a walkway for too long, you are alerted.</td></tr>
+    <tr><td>🙂 Faces</td><td>Workers you register are recognised, so alerts say <i>who</i> it was.</td></tr>
+    <tr><td>📣 Supervisor alerts</td><td>The right supervisor gets the alert on the dashboard (pop-up and beep) and, if you want, on WhatsApp — with the zone and the person's name.</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ PART 1 -->
+<section class="dark part">
+  <div class="in">
+    <div class="big">01</div>
+    <div class="n">Part 1</div>
+    <h1>Install and run</h1>
+    <p>Do the setup <b>once</b> on each computer. After that, starting and stopping is just one double-click.</p>
+    <ul><li><span>1</span>What you need</li><li><span>2</span>Put the folder on the computer</li><li><span>3</span>One-time setup</li><li><span>4</span>Start SafetyAI</li><li><span>5</span>Sign in for the first time</li><li><span>6</span>Stop SafetyAI</li><li><span>7</span>Your daily routine</li><li><span>8</span>Moving to a new computer</li><li><span>9</span>If something goes wrong</li></ul>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">1</span>What you need</h2>
+  <table>
+    <tr><th style="width:35%">Item</th><th>Details</th></tr>
+    <tr><td>A Windows computer</td><td>Windows 10 or Windows 11 laptop or desktop. No graphics card is needed.</td></tr>
+    <tr><td>Internet</td><td>Only during the one-time setup (it downloads about 1.5 GB). After setup SafetyAI works without internet. Internet is only needed again for WhatsApp alerts.</td></tr>
+    <tr><td>Free disk space</td><td>About 6 GB.</td></tr>
+    <tr><td>The <b>SafetyAI folder</b></td><td>The folder you were given (for example <span class="key">w2.0</span>).</td></tr>
+    <tr><td>Cameras (choose any)</td><td>The laptop's own webcam, a USB webcam, a phone, or CCTV cameras. Phones and CCTV must be on the <b>same Wi-Fi</b> as the computer.</td></tr>
+  </table>
+  <div class="note">You do <b>not</b> need to install Python, Node.js or anything else yourself. The setup does it for you automatically.</div>
+
+  <h2 style="margin-top:9mm"><span class="cn">2</span>Put the SafetyAI folder on the computer</h2>
+  <div class="step"><div class="num">1</div><div class="txt">Copy the <b>SafetyAI folder</b> (for example <span class="key">w2.0</span>) to the <b>Desktop</b>.
+    If you received a <b>.zip</b> file: right-click it → <b>Extract All…</b> → <b>Extract</b>.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Open the folder. It looks like this:</div></div>
+  <figure class="small"><img src="img/m_folder.jpg"><figcaption>The SafetyAI folder. Do not move or rename the files inside it.</figcaption></figure>
+</section>
+
+<section class="page">
+  <h2><span class="cn">3</span>One-time setup</h2>
+  <p>This installs everything SafetyAI needs. It takes <b>10–20 minutes</b>, depending on your internet speed.</p>
+  <div class="step"><div class="num">1</div><div class="txt">Make sure the computer is <b>connected to the internet</b> and <b>plugged into the charger</b>.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">In the SafetyAI folder, <b>double-click <span class="key">setup.bat</span></b>.</div></div>
+  <div class="step"><div class="num">3</div><div class="txt">If a blue window says <b>"Windows protected your PC"</b>, click <b>More info</b>, then <b>Run anyway</b>. This is normal for files you copied yourself.</div></div>
+  <figure class="tiny"><img src="img/m_smartscreen.jpg"><figcaption>Only if this blue window appears.</figcaption></figure>
+  <div class="step"><div class="num">4</div><div class="txt">A black window opens and shows the progress <b>[1/6] … [6/6]</b>. <b>Do not close it.</b> You can use the computer for other things while it works.
+    If Python is missing, the setup installs it by itself (a Windows "Do you want to allow…" box may appear — click <b>Yes</b>).</div></div>
+  <div class="step"><div class="num">5</div><div class="txt">When it says <b>SETUP COMPLETE!</b>, press any key to close the window.</div></div>
+  <figure class="small"><img src="img/m_setup.jpg"><figcaption>The setup window when everything is finished.</figcaption></figure>
+</section>
+
+<section class="page">
+  <div class="step"><div class="num">6</div><div class="txt">Two new icons are now on your <b>Desktop</b>. These are the only two you need from now on:</div></div>
+  <figure class="small"><img src="img/m_desktop.jpg"><figcaption><b>SafetyAI - Start</b> turns everything on. <b>SafetyAI - Stop</b> turns everything off.</figcaption></figure>
+  <div class="warn">If the setup stops with a red <b>[X]</b> message, it is almost always the internet. Check the connection and <b>double-click setup.bat again</b> — it continues from where it stopped. Nothing is lost.</div>
+
+  <h2 style="margin-top:8mm"><span class="cn">4</span>Start SafetyAI</h2>
+  <div class="step"><div class="num">1</div><div class="txt">Double-click <b>SafetyAI - Start</b> on the Desktop.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">A black window opens and says <b>SafetyAI is RUNNING</b>. <b>Keep this window open</b> — SafetyAI works only while it is open.
+    You can make it small with the <b>–</b> button at the top-right.</div></div>
+  <figure class="tiny"><img src="img/m_running.jpg"><figcaption>While this window is open, SafetyAI is working.</figcaption></figure>
+  <div class="step"><div class="num">3</div><div class="txt">After a few seconds the web browser opens SafetyAI by itself at <span class="key">http://localhost:8000</span>.
+    (The very first start can take about 1 minute.) If the browser does not open, open Chrome or Edge and type that address.</div></div>
+</section>
+
+<section class="page">
+  <div class="step"><div class="num">4</div><div class="txt">The <b>first time only</b>, Windows may ask about the firewall. Keep <b>Private networks</b> ticked and click <b>Allow access</b>.
+    This lets phones and CCTV cameras on your Wi-Fi connect.</div></div>
+  <figure class="tiny"><img src="img/m_firewall.jpg"><figcaption>Click "Allow access" — otherwise phone cameras cannot connect.</figcaption></figure>
+
+  <h2 style="margin-top:8mm"><span class="cn">5</span>Sign in for the first time</h2>
+  <div class="step"><div class="num">1</div><div class="txt">Type the username <span class="key">admin</span> and the password <span class="key">admin123</span>, then click <span class="btn">Sign in</span>.</div></div>
+  <figure class="tiny"><img src="img/01_login.jpg"><figcaption>The sign-in page.</figcaption></figure>
+  <div class="step"><div class="num">2</div><div class="txt">SafetyAI asks you to choose your <b>own new password</b>. Type the old one (<span class="key">admin123</span>), then your new password twice, and click <span class="btn">Save password</span>.
+    <b>Write the new password down</b> and keep it somewhere safe.</div></div>
+
+  <div class="tip">Forgot the admin password? Close SafetyAI, double-click <span class="key">RESET_PASSWORD.bat</span> in the SafetyAI folder and press <b>Y</b>.
+    The admin password becomes <span class="key">admin123</span> again. Your cameras, zones and events are not touched.</div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">6</span>Stop SafetyAI</h2>
+  <p>When the work day is over, or before you shut down the computer:</p>
+  <div class="step"><div class="num">1</div><div class="txt">Double-click <b>SafetyAI - Stop</b> on the Desktop. A small window says <b>"SafetyAI has been stopped"</b> and closes by itself.</div></div>
+  <figure class="tiny"><img src="img/m_stop.jpg"></figure>
+  <div class="note">Closing the black "SafetyAI - RUNNING" window with the <b>✕</b> also stops SafetyAI. Everything you set up (cameras, zones, workers, events) is saved and will be there next time.</div>
+
+  <h2 style="margin-top:8mm"><span class="cn">7</span>Your daily routine</h2>
+  <table>
+    <tr><th style="width:24%">When</th><th>What to do</th></tr>
+    <tr><td>🌅 Morning</td><td>Turn on the computer and phones/cameras. Double-click <b>SafetyAI - Start</b>. Sign in.</td></tr>
+    <tr><td>☀️ During the day</td><td>Keep the black window open (it can be minimised). Watch the <b>Dashboard</b>. When an alert pops up, open it, check the photo, and click <b>Acknowledge</b> or <b>Resolve</b>.</td></tr>
+    <tr><td>🌙 Evening</td><td>Double-click <b>SafetyAI - Stop</b>. Then shut down the computer as usual.</td></tr>
+  </table>
+  <div class="tip">Power: in Windows Settings → System → Power, set <b>"When plugged in, put my device to sleep"</b> to <b>Never</b>. A sleeping computer cannot watch cameras.</div>
+
+  <h2 style="margin-top:8mm"><span class="cn">8</span>Moving to a new computer</h2>
+  <div class="step"><div class="num">1</div><div class="txt">On the old computer: double-click <b>SafetyAI - Stop</b>.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Copy the <b>whole SafetyAI folder</b> to the new computer's Desktop. (Your users, cameras, zones, workers and events are inside it, in <span class="key">backend\data</span>.)</div></div>
+  <div class="step"><div class="num">3</div><div class="txt">On the new computer: double-click <span class="key">setup.bat</span> once (chapter 3). Then use <b>SafetyAI - Start</b> as usual.</div></div>
+</section>
+
+<section>
+  <h2 style="margin-top:8mm"><span class="cn">9</span>If something goes wrong</h2>
+  <table>
+    <tr><th style="width:38%">Problem</th><th>Solution</th></tr>
+    <tr><td>Setup shows a red <b>[X]</b></td><td>Check the internet and double-click <b>setup.bat</b> again. It continues where it stopped.</td></tr>
+    <tr><td>"This site can't be reached" in the browser</td><td>SafetyAI is not running. Double-click <b>SafetyAI - Start</b> and wait one minute.</td></tr>
+    <tr><td>The browser did not open</td><td>Open Chrome or Edge and type <span class="key">http://localhost:8000</span>.</td></tr>
+    <tr><td>Forgot the password</td><td>Double-click <span class="key">RESET_PASSWORD.bat</span> (chapter 5).</td></tr>
+    <tr><td>A camera shows "error" or a black picture</td><td>Make sure the camera is switched on and on the same Wi-Fi. For a laptop webcam, close other apps using it (Zoom, Teams, Camera). Then press <b>Stop</b> and <b>Start</b> on that camera.</td></tr>
+    <tr><td>The phone camera cannot connect</td><td>Phone and computer must be on the <b>same Wi-Fi</b>. Make sure you clicked <b>Allow access</b> on the firewall box (chapter 4). Make a fresh QR code with <b>Connect phone</b>.</td></tr>
+    <tr><td>Everything is slow</td><td>Go to <b>Settings → Performance</b> and choose <b>Speed</b>. Lower "Max analysis speed" on each camera to 6–8.</td></tr>
+    <tr><td>Too many alerts for the same person</td><td>Settings → PPE rules → raise <b>"Repeat alert for same worker after"</b>.</td></tr>
+    <tr><td>Helmets or vests are missed</td><td>Put the camera closer or higher so people look bigger. Choose <b>Accuracy</b> mode in Settings.</td></tr>
+    <tr><td>Want to try SafetyAI without cameras</td><td>Double-click <span class="key">DEMO.bat</span>. It shows a simulated site with workers (separate demo data, sign in with admin / admin123). Close its window to stop it.</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ PART 2 -->
+<section class="dark part">
+  <div class="in">
+    <div class="big">02</div>
+    <div class="n">Part 2</div>
+    <h1>Using the app</h1>
+    <p>Each chapter shows one page of SafetyAI. Use the menu on the left of the screen to move between pages. For a new site, go in this order: <b>Cameras → Safety zones → Workers → Supervisors → Users</b>.</p>
+    <ul><li><span>10</span>The Dashboard</li><li><span>11</span>Alerts, theme and account</li><li><span>12</span>Cameras</li><li><span>13</span>Safety zones</li><li><span>14</span>Workers and faces</li><li><span>15</span>Supervisors and alerts</li><li><span>16</span>Users and roles</li><li><span>17</span>Settings</li><li><span>18</span>Live view</li><li><span>19</span>Events</li><li><span>20</span>Analytics and reports</li><li><span>21</span>Quick reference card</li></ul>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">10</span>The Dashboard</h2>
+  <p>This is the home page. It shows what is happening on the site right now.</p>
+  <figure class="tall"><img src="img/02_dashboard.jpg"></figure>
+  <table>
+    <tr><th style="width:8%">#</th><th>What it is</th></tr>
+    <tr><td>1</td><td><b>Menu</b> — click a name to open that page.</td></tr>
+    <tr><td>2</td><td><b>Today's numbers</b> — people on camera, how many wear full PPE, open problems, and the 7-day PPE score.</td></tr>
+    <tr><td>3</td><td><b>Live camera</b> — the camera picture with coloured boxes drawn by the AI. Click <b>Full screen</b> to make it big.</td></tr>
+    <tr><td>4</td><td><b>Latest safety problems</b> — newest first. Click one to see the photo and details.</td></tr>
+    <tr><td>5</td><td><b>Alerts bell</b> — shows new alerts (chapter 11).</td></tr>
+    <tr><td>6</td><td><b>Light / Dark</b> — changes the colours of the app.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2><span class="cn">11</span>Alerts, light/dark theme and your account</h2>
+  <h3>The alerts bell</h3>
+  <p>When something unsafe happens, a message pops up at the bottom-right, a short beep sounds, and the red number on the bell goes up. Click the bell to see the latest alerts. Click an alert to open it.</p>
+  <figure class="small"><img src="img/05_alerts_menu.jpg"></figure>
+  <div class="tip">Click <b>"Turn on desktop notifications"</b> inside the bell, then <b>Allow</b>. Alerts will then appear even when the browser is minimised.</div>
+  <div class="two">
+    <div>
+      <h3>Light or dark colours</h3>
+      <p>At the bottom of the menu, click <b>Light</b> or <b>Dark</b>. Light is the default. Your choice is remembered.</p>
+      <figure class="tiny"><img src="img/06_theme_switch.jpg"></figure>
+    </div>
+    <div>
+      <h3>Your account</h3>
+      <p>Click your name at the top-right to <b>change your password</b> or <b>sign out</b>.</p>
+      <figure class="tiny"><img src="img/03_user_menu.jpg"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">12</span>Cameras</h2>
+  <p>Open <b>Cameras</b> in the menu. Here you add, start and stop cameras. You can use up to about 3 cameras on a normal laptop.</p>
+  <figure class="small"><img src="img/10_cameras.jpg"></figure>
+  <table>
+    <tr><th style="width:8%">#</th><th>Button</th></tr>
+    <tr><td>1</td><td><b>Add camera</b> — add a new camera.</td></tr>
+    <tr><td>2</td><td><b>Stop / Start</b> — turn this camera off or on.</td></tr>
+    <tr><td>3</td><td><b>Connect phone</b> — shows a QR code to use a phone as this camera (only for "Phone browser" cameras).</td></tr>
+    <tr><td>4</td><td><b>Edit</b> — change the name, address or speed. The bin icon deletes the camera.</td></tr>
+  </table>
+  <h3>Which camera type should I choose?</h3>
+  <table>
+    <tr><th style="width:32%">You have…</th><th>Choose</th><th style="width:16%">See</th></tr>
+    <tr><td>The laptop's own camera, or a USB webcam</td><td><b>Laptop / USB webcam</b></td><td>12 A</td></tr>
+    <tr><td>An Android phone (easiest, no app)</td><td><b>Phone browser (no app)</b> — scan a QR code</td><td>12 B</td></tr>
+    <tr><td>An Android phone with the "IP Webcam" app</td><td><b>Phone camera app</b></td><td>12 C</td></tr>
+    <tr><td>CCTV cameras (Hikvision, Dahua, CP Plus…)</td><td><b>CCTV / IP camera (RTSP)</b></td><td>12 D</td></tr>
+    <tr><td>A recorded video to test</td><td><b>Video file</b></td><td>—</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">12 A. Add the laptop or USB webcam</h3>
+  <div class="step"><div class="num">1</div><div class="txt">Click <span class="btn">+ Add camera</span>. Choose <b>Laptop / USB webcam</b>.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Type a <b>name</b>, for example <i>Main gate</i>. Leave <b>Camera index</b> at <span class="key">0</span> (use <span class="key">1</span> for a second, USB camera).</div></div>
+  <div class="step"><div class="num">3</div><div class="txt">Click <b>Test connection</b>. You should see a small picture from the camera.</div></div>
+  <div class="step"><div class="num">4</div><div class="txt">Click <span class="btn">Add &amp; start</span>. The camera starts at once.</div></div>
+  <figure><img src="img/11_add_camera_webcam.jpg"></figure>
+  <div class="note"><b>Max analysis speed</b> is how many pictures per second the AI checks. 8–12 is plenty. Use a lower number if the computer is slow.</div>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">12 B. Use a phone as a camera — no app needed (recommended)</h3>
+  <div class="step"><div class="num">1</div><div class="txt">Connect the phone to the <b>same Wi-Fi</b> as the computer.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Click <span class="btn">+ Add camera</span>, choose <b>Phone browser (no app)</b>, type a name (e.g. <i>Phone – Block B</i>) and click <span class="btn">Add &amp; start</span>.</div></div>
+  <figure class="small"><img src="img/13_add_camera_browser.jpg"></figure>
+  <div class="step"><div class="num">3</div><div class="txt">On the new camera, click <b>Connect phone</b>. A QR code appears.</div></div>
+  <div class="step"><div class="num">4</div><div class="txt">Open the phone's camera app and point it at the QR code. Tap the link that appears.
+    (Or click <b>Copy link</b> and send the link to the phone on WhatsApp.)</div></div>
+  <figure class="small"><img src="img/15_connect_phone.jpg"></figure>
+</section>
+
+<section class="page">
+  <div class="step"><div class="num">5</div><div class="txt">The phone shows <b>"Your connection is not private"</b>. This is expected — it is your own computer. Tap <b>Advanced</b>, then <b>Proceed to … (unsafe)</b>.</div></div>
+  <figure class="small"><img src="img/m_phone_warn.jpg"><figcaption>Phone browser warning (Chrome). Other browsers look similar: "Show details" → "visit this website".</figcaption></figure>
+  <div class="two">
+    <div>
+      <div class="step"><div class="num">6</div><div class="txt">Tap <b>Allow</b> when the phone asks to use the camera.</div></div>
+      <div class="step"><div class="num">7</div><div class="txt">Choose <b>Back camera</b> if needed and tap <span class="btn">Start streaming</span>.</div></div>
+      <div class="step"><div class="num">8</div><div class="txt">Put the phone where it can see the work area, <b>plugged into a charger</b>. Keep the screen on and this page open.</div></div>
+      <div class="tip">Put the phone a little high (2–3 m) and pointing down at the work area. People should look at least as tall as your thumb on the screen.</div>
+    </div>
+    <figure class="small"><img src="img/16_phone_page.jpg"></figure>
+  </div>
+  <div class="note">The QR link only works for that one camera and expires after 24 hours. To reconnect the next day, click <b>Connect phone</b> again and scan the new QR code.</div>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">12 C. Use a phone with the free "IP Webcam" app</h3>
+  <p>This is good for a phone that stays at the site all the time.</p>
+  <div class="step"><div class="num">1</div><div class="txt">On the Android phone, install the free <b>IP Webcam</b> app from the Play Store. Connect the phone to the <b>same Wi-Fi</b> as the computer.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Open the app, scroll to the bottom and tap <b>Start server</b>. The app shows an address like <span class="key">http://192.168.1.23:8080</span>.</div></div>
+  <figure class="small"><img src="img/m_ipwebcam.jpg"><figcaption>Simplified picture of the app.</figcaption></figure>
+  <div class="step"><div class="num">3</div><div class="txt">In SafetyAI: <span class="btn">+ Add camera</span> → <b>Phone camera app</b>. Type a name, and in <b>Address</b> type the numbers the app shows (e.g. <span class="key">192.168.1.23:8080</span>).</div></div>
+  <div class="step"><div class="num">4</div><div class="txt">Click <b>Test connection</b>, then <span class="btn">Add &amp; start</span>.</div></div>
+  <figure class="small"><img src="img/12_add_camera_ipwebcam.jpg"></figure>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">12 D. Add a CCTV camera</h3>
+  <div class="step"><div class="num">1</div><div class="txt"><span class="btn">+ Add camera</span> → <b>CCTV / IP camera (RTSP)</b>. Type a name.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">In <b>Address</b> type the camera's RTSP address. Ask your CCTV installer for it if you don't know it. It looks like this:<br>
+    <span class="key">rtsp://admin:password@192.168.1.64:554/Streaming/Channels/102</span> (Hikvision)<br>
+    <span class="key">rtsp://admin:password@192.168.1.65:554/cam/realmonitor?channel=1&amp;subtype=1</span> (Dahua / CP Plus)</div></div>
+  <div class="step"><div class="num">3</div><div class="txt">Click <b>Test connection</b>, then <span class="btn">Add &amp; start</span>.</div></div>
+  <figure class="small"><img src="img/14_add_camera_cctv.jpg"></figure>
+  <div class="tip">Use the camera's <b>sub-stream</b> (the addresses above ending in <b>102</b> or <b>subtype=1</b>). It is smaller and much faster, and the AI still sees PPE well.</div>
+  <div class="note">If <b>Test connection</b> fails, the message tells you why. Usually the address, username or password is wrong, or the camera is on a different network.</div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">13</span>Safety zones</h2>
+  <p>Zones are areas you draw on a camera picture. They tell SafetyAI where PPE is required, where nobody may enter, and which walkways must stay clear. Alerts then say <i>which zone</i> the problem was in.</p>
+  <table>
+    <tr><th style="width:30%">Zone type</th><th>What it does</th></tr>
+    <tr><td><span class="dot" style="background:#facc15"></span><b>PPE required</b></td><td>People inside must wear the PPE you select (helmet, vest). Missing PPE gives an alert naming this zone.</td></tr>
+    <tr><td><span class="dot" style="background:#f87171"></span><b>Restricted / no entry</b></td><td>Anyone who enters gives an alert — except workers you put on the "allowed" list.</td></tr>
+    <tr><td><span class="dot" style="background:#38bdf8"></span><b>Walkway / keep clear</b></td><td>An object left here too long (box, trolley…) gives an alert.</td></tr>
+    <tr><td><span class="dot" style="background:#a78bfa"></span><b>Work area</b></td><td>Only a name for the area, used in alerts and reports.</td></tr>
+  </table>
+  <figure class="small"><img src="img/20_zones.jpg"></figure>
+  <div class="step"><div class="num">1</div><div class="txt">Open <b>Safety zones</b>. At the top, <b>pick the camera</b>.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Click <span class="btn">+ New zone</span>.</div></div>
+</section>
+
+<section class="page">
+  <div class="step"><div class="num">3</div><div class="txt"><b>Click on the picture</b> at each corner of the area — at least 3 corners. A coloured shape appears. You can drag a corner to move it.
+    The ↶ button removes the last corner; the eraser removes all.</div></div>
+  <div class="step"><div class="num">4</div><div class="txt">Type a <b>name</b> (e.g. <i>Scaffold area</i>) and choose the <b>zone type</b>. For "PPE required", click the PPE needed (Helmet, Safety vest).</div></div>
+  <div class="step"><div class="num">5</div><div class="txt">Click <span class="btn">Save zone</span>. The zone works straight away.</div></div>
+  <figure class="tall"><img src="img/21_zone_drawing.jpg"></figure>
+  <div class="tip">To change or delete a zone, click it in the list <b>"Zones on …"</b> (or on the picture). The bin icon deletes it.
+    If the picture is old, click <b>Refresh image</b>.</div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">14</span>Workers and face recognition</h2>
+  <p>Register your workers with a few face photos. Then alerts say <b>who</b> was without PPE, instead of "Unidentified worker".</p>
+  <figure class="small"><img src="img/30_workers.jpg"></figure>
+  <div class="step"><div class="num">1</div><div class="txt">Open <b>Workers &amp; faces</b> and click <span class="btn">+ Add worker</span>.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Type the <b>full name</b>. Employee ID, crew and phone are optional (the phone number is included in supervisor alerts).</div></div>
+  <div class="step"><div class="num">3</div><div class="txt">Add <b>3 to 5 face photos</b>: click <b>Upload</b> to choose photos from the computer, or <b>Use webcam</b> to take them now.</div></div>
+  <div class="step"><div class="num">4</div><div class="txt">Click <span class="btn">Save</span>.</div></div>
+  <figure class="tiny"><img src="img/31_add_worker.jpg"></figure>
+  <div class="tip">Good photos: <b>one face per photo</b>, looking at the camera, good light, no sunglasses. Take 3–5 photos from slightly different angles.
+    You can also click <b>From camera</b> on a worker's card to take the photo from a site camera while the worker stands in front of it.</div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">15</span>Supervisors and alerts</h2>
+  <p>Supervisors are the people who receive alerts. Each one can be responsible for the whole site, or only for some zones or cameras.</p>
+  <figure class="small"><img src="img/40_supervisors.jpg"></figure>
+  <div class="step"><div class="num">1</div><div class="txt">Open <b>Supervisors &amp; alerts</b> and click <span class="btn">+ Add supervisor</span>.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Type the <b>name</b>. Under <b>Send alerts via</b>, <b>Dashboard</b> is already on. Click <b>WhatsApp</b> too if this person should also get alerts on their phone.</div></div>
+  <div class="step"><div class="num">3</div><div class="txt"><b>Responsible for</b>: leave <b>Whole site</b> on, or switch it off and pick the zones and cameras this supervisor looks after.</div></div>
+  <div class="step"><div class="num">4</div><div class="txt">Click <span class="btn">Save</span>, then <b>Send test</b> on the supervisor's card to check that the alert arrives. The <b>Delivery log</b> on the right shows every alert sent.</div></div>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">Getting WhatsApp alerts (free)</h3>
+  <p>WhatsApp alerts use a free service called <b>CallMeBot</b>. Each supervisor does this once on their own phone:</p>
+  <div class="step"><div class="num">1</div><div class="txt">Go to <b>callmebot.com</b> on the phone and open the <b>WhatsApp</b> page. It shows the CallMeBot phone number to save in contacts.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">On WhatsApp, send that number this message: <i>I allow callmebot to send me messages</i></div></div>
+  <div class="step"><div class="num">3</div><div class="txt">A reply comes back with an <b>API key</b> (a number). Give it to the person who sets up SafetyAI.</div></div>
+  <div class="step"><div class="num">4</div><div class="txt">In the supervisor form, click <b>WhatsApp</b>, then type the <b>WhatsApp number with +91</b> and the <b>API key</b>. Click <span class="btn">Save</span>, then <b>Send test</b>.</div></div>
+  <figure><img src="img/42_add_supervisor_whatsapp.jpg"></figure>
+  <div class="note">Alerts name the <b>zone</b>, the <b>camera</b> and the <b>person</b> (if their face is registered), with a photo. The same person is not alerted again for the same problem for a short time, so phones are not flooded.</div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">16</span>Users and roles</h2>
+  <p>Give every person who uses SafetyAI their own login. Only an <b>Admin</b> can see this page.</p>
+  <table>
+    <tr><th style="width:20%">Role</th><th>What they can do</th></tr>
+    <tr><td><b>Admin</b></td><td>Everything, including adding users and changing Settings.</td></tr>
+    <tr><td><b>Supervisor</b></td><td>Manage cameras, zones, workers and alerts, and handle events.</td></tr>
+    <tr><td><b>Viewer</b></td><td>Can only look: live view, events and analytics. Cannot change anything.</td></tr>
+  </table>
+  <figure class="tiny"><img src="img/50_users.jpg"></figure>
+  <div class="step"><div class="num">1</div><div class="txt">Open <b>Users &amp; roles</b> and click <span class="btn">+ Add user</span>.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Type a <b>username</b> (for signing in), the full name and a <b>password</b>.</div></div>
+  <div class="step"><div class="num">3</div><div class="txt">Click the <b>role</b> (Admin, Supervisor or Viewer) and click <span class="btn">Save</span>. Give the person their username and password.</div></div>
+  <figure class="tiny"><img src="img/51_add_user.jpg"></figure>
+  <div class="tip">To stop someone signing in, click the ✎ pencil next to them and switch off <b>Account active</b>. To change someone's password, click ✎ and type a new one.</div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">17</span>Settings</h2>
+  <p>Settings work for the whole site. Change what you need and click <span class="btn">Save changes</span> at the top — no restart is needed.</p>
+  <figure class="small"><img src="img/60_settings_top.jpg"></figure>
+  <h3>Performance — speed or accuracy</h3>
+  <table>
+    <tr><th style="width:20%">Mode</th><th>When to use it</th></tr>
+    <tr><td><b>Speed</b></td><td>Older or slow laptops, or 3 or more cameras.</td></tr>
+    <tr><td><b>Balanced</b></td><td>Best for most computers (default).</td></tr>
+    <tr><td><b>Accuracy</b></td><td>Fast computer with 1–2 cameras, or people far from the camera.</td></tr>
+  </table>
+  <figure class="small"><img src="img/61_settings_rules.jpg"></figure>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">The most useful settings</h3>
+  <table>
+    <tr><th style="width:38%">Setting</th><th>What it means</th></tr>
+    <tr><td><b>Required everywhere</b> (Helmet, Safety vest)</td><td>Which PPE everyone must wear.</td></tr>
+    <tr><td><b>Where to enforce</b></td><td><i>Whole camera view</i> = check everyone. <i>Only inside PPE zones</i> = check only inside "PPE required" zones.</td></tr>
+    <tr><td><b>Alert after missing for</b></td><td>How many seconds PPE must be missing before an alert. Stops alerts for someone just putting a helmet on.</td></tr>
+    <tr><td><b>Repeat alert for same worker after</b></td><td>Waiting time before the same person can be alerted again.</td></tr>
+    <tr><td><b>PPE detection confidence</b></td><td>Lower finds more helmets and vests (fewer false "missing" alerts). Higher is stricter.</td></tr>
+    <tr><td><b>Fall detection / Unsafe posture</b></td><td>Switch these alerts on or off.</td></tr>
+    <tr><td><b>Restricted-zone alert after</b></td><td>Seconds inside a no-entry zone before an alert.</td></tr>
+    <tr><td><b>Identify enrolled workers</b> / <b>Match strictness</b></td><td>Face recognition on or off. Higher strictness = fewer wrong names but more "unidentified". 0.40–0.45 works well.</td></tr>
+    <tr><td><b>Site name</b></td><td>Shown in every alert message.</td></tr>
+    <tr><td><b>Pop-up alerts on the dashboard</b></td><td>Show or hide the pop-up messages and beep.</td></tr>
+  </table>
+  <figure class="small"><img src="img/62_settings_bottom.jpg"></figure>
+  <div class="tip">Not sure? Leave the settings as they are. They are already tuned for normal sites.</div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">18</span>Live view</h2>
+  <p>Shows all running cameras with the AI's drawings, plus a list of the people on each camera and their PPE.</p>
+  <figure><img src="img/70_live.jpg"></figure>
+  <div class="step"><div class="num">1</div><div class="txt">Switch drawings on or off: <b>Boxes</b>, <b>Labels</b>, <b>Pose</b> (body lines), <b>Zones</b>. The buttons to the right change the layout (1, 2 or 4 cameras).</div></div>
+  <div class="step"><div class="num">2</div><div class="txt">Click the <b>full screen</b> icon on a camera to show it on the whole screen — good for a TV or a second monitor.</div></div>
+  <h3>What the colours mean</h3>
+  <table>
+    <tr><td><span class="dot" style="background:#34d399"></span><b>Green</b></td><td>Full PPE — all good.</td></tr>
+    <tr><td><span class="dot" style="background:#fb923c"></span><b>Orange</b></td><td>One item missing (no helmet <i>or</i> no vest).</td></tr>
+    <tr><td><span class="dot" style="background:#f87171"></span><b>Red</b></td><td>Both helmet and vest missing.</td></tr>
+    <tr><td><span class="dot" style="background:#94a3b8"></span><b>Grey</b></td><td>Still checking (the person just appeared).</td></tr>
+    <tr><td><span class="dot" style="background:#e879f9"></span><b>Pink</b></td><td>Fall detected.</td></tr>
+    <tr><td><span class="dot" style="background:#a78bfa"></span><b>Purple name</b></td><td>The face was recognised.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2><span class="cn">19</span>Events</h2>
+  <p>Every safety problem is saved here with a photo, the time, the zone and the person.</p>
+  <figure><img src="img/80_events.jpg"></figure>
+  <div class="step"><div class="num">1</div><div class="txt">Use the <b>search box</b> and the filters (type, severity, status, camera) to find events.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt"><b>Click an event</b> to open it.</div></div>
+  <div class="step"><div class="num">3</div><div class="txt"><b>Export CSV</b> downloads the list. It opens in Excel.</div></div>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">Handling an event</h3>
+  <figure><img src="img/81_event_drawer.jpg"></figure>
+  <table>
+    <tr><th style="width:26%">Button</th><th>Use it when</th></tr>
+    <tr><td><b>Acknowledge</b></td><td>You have seen it and someone is going to deal with it.</td></tr>
+    <tr><td><b>Resolve</b></td><td>The problem is fixed (for example, the worker now wears a helmet).</td></tr>
+    <tr><td><b>False alarm</b></td><td>The AI made a mistake. This also helps you see how accurate the system is.</td></tr>
+    <tr><td><b>Save notes</b></td><td>Write what was done, e.g. "Spoke to worker, helmet given from store".</td></tr>
+  </table>
+  <div class="note"><b>Full scene</b> / <b>Close-up</b> switch between the whole camera picture and a zoomed photo of the person. <b>Notifications sent</b> at the bottom shows who was alerted.</div>
+</section>
+
+<section class="page">
+  <h2><span class="cn">20</span>Analytics and reports</h2>
+  <p>Shows how safety is improving over time, where and when problems happen most, and gives simple advice.</p>
+  <figure><img src="img/90_analytics.jpg"></figure>
+  <div class="step"><div class="num">1</div><div class="txt">Choose the period: <b>24 h</b>, <b>7 days</b>, <b>30 days</b> or <b>90 days</b>.</div></div>
+  <div class="step"><div class="num">2</div><div class="txt"><b>Print report</b> makes a clean report. In the print window choose <b>Save as PDF</b> to send it by email or WhatsApp.</div></div>
+  <div class="step"><div class="num">3</div><div class="txt"><b>AI insights</b> give advice in plain words, e.g. which zone is the riskiest and at what time to do spot checks.</div></div>
+  <p>Further down the page: a <b>heatmap</b> (red = where people work or where PPE is often missing), the <b>risk by day and hour</b> grid, and the <b>riskiest zones</b>.</p>
+</section>
+
+<!-- ================================================================ QUICK REFERENCE -->
+<section class="page">
+  <h2><span class="cn">21</span>Quick reference card</h2>
+  <p>Print this page and keep it next to the computer.</p>
+  <div class="card">
+    <table style="margin:0">
+      <tr><th style="width:36%">I want to…</th><th>Do this</th></tr>
+      <tr><td>Set up a new computer</td><td>Double-click <b>setup.bat</b> (once only).</td></tr>
+      <tr><td>Start SafetyAI</td><td>Double-click <b>SafetyAI - Start</b> on the Desktop.</td></tr>
+      <tr><td>Open the app</td><td>Browser → <span class="key">http://localhost:8000</span></td></tr>
+      <tr><td>Stop SafetyAI</td><td>Double-click <b>SafetyAI - Stop</b>, or close the black window.</td></tr>
+      <tr><td>First sign-in</td><td><span class="key">admin</span> / <span class="key">admin123</span>, then choose a new password.</td></tr>
+      <tr><td>Forgot the password</td><td>Double-click <b>RESET_PASSWORD.bat</b>.</td></tr>
+      <tr><td>Add a camera</td><td>Cameras → <b>+ Add camera</b>.</td></tr>
+      <tr><td>Use a phone as a camera</td><td>Cameras → Add "Phone browser" → <b>Connect phone</b> → scan the QR → Advanced → Proceed → Start streaming.</td></tr>
+      <tr><td>Mark a no-entry or PPE area</td><td>Safety zones → <b>+ New zone</b> → click corners → name and type → Save zone.</td></tr>
+      <tr><td>Register a worker's face</td><td>Workers &amp; faces → <b>+ Add worker</b> → 3–5 photos → Save.</td></tr>
+      <tr><td>Alert a supervisor</td><td>Supervisors &amp; alerts → <b>+ Add supervisor</b> → choose channels → Save → Send test.</td></tr>
+      <tr><td>Give someone a login</td><td>Users &amp; roles → <b>+ Add user</b> → choose role → Save.</td></tr>
+      <tr><td>Make it faster</td><td>Settings → Performance → <b>Speed</b>.</td></tr>
+      <tr><td>Try it without cameras</td><td>Double-click <b>DEMO.bat</b>.</td></tr>
+    </table>
+  </div>
+</section>
+
+</body>
+</html>

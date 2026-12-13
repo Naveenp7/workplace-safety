@@ -1,65 +1,90 @@
+"""Static (process-level) configuration loaded from environment / .env.
+
+Runtime-tunable options (thresholds, notification channels, ...) live in the
+database and are managed by ``app.services.settings_service``.
+"""
 from __future__ import annotations
-from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from pathlib import Path
+from typing import Any, List
+
 from pydantic import field_validator
-from typing import List, Any
-import json
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+
 
 class Settings(BaseSettings):
-    APP_NAME: str = "Smart Workplace Safety Intelligence Platform"
-    APP_ENV: str = "development"
-    DEBUG: bool = True
-    
-    DATABASE_URL: str = "sqlite+aiosqlite:///./safety_intelligence.db"
-    
-    MODEL_PATH: str = "yolov8n.pt"
-    MODEL_CONFIDENCE_THRESHOLD: float = 0.5
-    MODEL_IOU_THRESHOLD: float = 0.45
-    MODEL_INPUT_SIZE: int = 640
-    MODEL_DEVICE: str = "auto"
-    
-    MAX_UPLOAD_SIZE_MB: int = 500
-    UPLOAD_DIR: str = "uploads"
-    SNAPSHOT_DIR: str = "snapshots"
-    VIDEO_FPS_LIMIT: int = 30
-    FRAME_SKIP: int = 0
-    
-    PPE_CONFIDENCE_THRESHOLD: float = 0.28
-    OBSTACLE_PERSISTENCE_FRAMES: int = 10
-    OBSTACLE_ZONE_OVERLAP_THRESHOLD: float = 0.3
-    EVENT_COOLDOWN_SECONDS: float = 30.0
-    
-    WS_FRAME_QUALITY: int = 70
-    WS_MAX_CONNECTIONS: int = 10
-    
-    # Typed as Any so DotEnvSettingsSource does not attempt strict json.loads
+    APP_NAME: str = "SafetyAI - Workplace Safety Intelligence"
+    VERSION: str = "2.0.0"
+    DEBUG: bool = False
+
+    DATABASE_URL: str = f"sqlite+aiosqlite:///{(BACKEND_DIR / 'data' / 'safety.db').as_posix()}"
+
+    MODELS_DIR: Path = BACKEND_DIR / "models"
+    DATA_DIR: Path = BACKEND_DIR / "data"
+    SNAPSHOT_DIR: Path = BACKEND_DIR / "snapshots"
+    UPLOAD_DIR: Path = BACKEND_DIR / "uploads"
+    FACE_DIR: Path = BACKEND_DIR / "face_data"
+    FRONTEND_DIST: Path = BACKEND_DIR.parent / "frontend" / "dist"  # built dashboard, served by the backend
+    HTTP_PORT: int = 8000          # dashboard on this computer: http://localhost:8000
+    PHONE_HTTPS_PORT: int = 0      # set by run.py (8443): HTTPS for phone cameras; 0 = not running
+
+    # Model files (resolved inside MODELS_DIR when relative)
+    POSE_MODEL: str = "yolov8n-pose.pt"
+    PPE_MODEL: str = "construction_ppe_model.pt"
+    OBJECT_MODEL: str = "yolov8n.pt"
+    FACE_DETECT_MODEL: str = "face_detection_yunet_2023mar.onnx"
+    FACE_RECOG_MODEL: str = "face_recognition_sface_2021dec.onnx"
+
+    # auto | openvino | onnx | torch
+    ACCELERATION: str = "auto"
+    DEVICE: str = "auto"  # auto (Intel iGPU via OpenVINO if present, else CPU) | cpu | gpu | cuda
+
+    # Auth
+    SECRET_KEY: str = ""
+    ACCESS_TOKEN_HOURS: int = 24 * 7
+    ADMIN_USERNAME: str = "admin"
+    ADMIN_PASSWORD: str = "admin123"
+
+    MAX_UPLOAD_SIZE_MB: int = 1024
     CORS_ORIGINS: Any = ["*"]
-    
     LOG_LEVEL: str = "INFO"
+
+    # Use a synthetic detector instead of YOLO models (tests / demo without weights)
+    MOCK_DETECTOR: bool = False
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
     def ensure_async_sqlite(cls, v: str) -> str:
-        if isinstance(v, str) and v.startswith("sqlite:///") and not v.startswith("sqlite+aiosqlite:///"):
+        if isinstance(v, str) and v.startswith("sqlite:///"):
             return v.replace("sqlite:///", "sqlite+aiosqlite:///", 1)
         return v
 
     @field_validator("CORS_ORIGINS", mode="after")
     @classmethod
-    def assemble_cors_origins(cls, v: Any) -> List[str]:
+    def split_origins(cls, v: Any) -> List[str]:
         if isinstance(v, str):
-            v_stripped = v.strip()
-            if v_stripped.startswith("[") and v_stripped.endswith("]"):
+            v = v.strip()
+            if v.startswith("["):
+                import json
                 try:
-                    return json.loads(v_stripped)
+                    return json.loads(v)
                 except Exception:
                     pass
-            if v_stripped == "*":
-                return ["*"]
-            return [i.strip() for i in v_stripped.split(",") if i.strip()]
-        elif isinstance(v, (list, tuple)):
+            return [i.strip() for i in v.split(",") if i.strip()] or ["*"]
+        if isinstance(v, (list, tuple)):
             return [str(i) for i in v]
         return ["*"]
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    def model_path(self, name: str) -> Path:
+        p = Path(name)
+        return p if p.is_absolute() else self.MODELS_DIR / p
+
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
+
 
 settings = Settings()
+
+for _d in (settings.DATA_DIR, settings.SNAPSHOT_DIR, settings.UPLOAD_DIR, settings.FACE_DIR):
+    _d.mkdir(parents=True, exist_ok=True)

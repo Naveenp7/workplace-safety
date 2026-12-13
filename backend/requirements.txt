@@ -1,19 +1,29 @@
-fastapi>=0.104.0
-uvicorn[standard]>=0.24.0
-python-dotenv>=1.0.0
-pydantic>=2.5.0
-pydantic-settings>=2.1.0
-sqlalchemy[asyncio]>=2.0.23
-aiosqlite>=0.19.0
-alembic>=1.13.0
-ultralytics>=8.0.200
-opencv-python-headless>=4.8.0
-torch>=2.1.0
-numpy>=1.24.0
-pillow>=10.0.0
-shapely>=2.0.0
-dlib==19.24.2
-face-recognition>=1.3.0
-python-multipart>=0.0.6
-aiofiles>=23.2.0
-websockets>=12.0
+# Web API
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.5
+pydantic-settings>=2.1
+python-multipart>=0.0.9
+sqlalchemy[asyncio]>=2.0.25
+aiosqlite>=0.19
+PyJWT>=2.8
+httpx>=0.27
+psutil>=5.9
+qrcode>=7.4
+
+# Vision (CPU friendly; no dlib / C++ build tools needed)
+ultralytics>=8.1
+torch>=2.1
+opencv-python-headless>=4.8
+numpy>=1.24
+shapely>=2.0
+pillow>=10.0
+cryptography>=41  # self-signed HTTPS certificate so phones can stream their camera
+
+# CPU acceleration: YOLO models are exported once and run with OpenVINO (Intel CPUs)
+# or ONNX Runtime - typically 2-3x faster than plain PyTorch on laptops.
+onnxruntime>=1.17
+openvino>=2024.0
+
+# Tests
+pytest>=8.0
