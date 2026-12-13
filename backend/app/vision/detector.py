@@ -369,7 +369,24 @@ class ScriptedDetector:
         return det
 
 
+def quiet_libraries() -> None:
+    """Hide harmless library warnings so the START window stays readable for non-technical users."""
+    try:
+        from ultralytics.utils import LOGGER as UL
+
+        UL.setLevel(logging.ERROR)
+    except Exception:
+        pass
+    try:
+        import cv2
+
+        cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_ERROR)
+    except Exception:
+        pass
+
+
 def torch_threads_setup() -> None:
+    quiet_libraries()
     try:
         import cv2
         import torch

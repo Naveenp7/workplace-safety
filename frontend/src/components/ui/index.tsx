@@ -174,7 +174,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div className={cn('relative flex max-h-[92vh] w-full flex-col rounded-t-2xl border border-white/10 bg-ink-850 shadow-2xl animate-fade-in sm:rounded-2xl',
+      <div role="dialog" aria-modal="true" className={cn('relative flex max-h-[92vh] w-full flex-col rounded-t-2xl border border-white/10 bg-ink-850 shadow-2xl animate-fade-in sm:rounded-2xl',
         size === 'sm' && 'sm:max-w-md', size === 'md' && 'sm:max-w-xl', size === 'lg' && 'sm:max-w-3xl', size === 'xl' && 'sm:max-w-5xl')}>
         <div className="flex items-start justify-between gap-4 border-b border-white/[0.06] px-6 py-4">
           <div>
@@ -202,7 +202,7 @@ export function Drawer({ open, onClose, title, children, width = 'max-w-xl' }: {
   return createPortal(
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-fade-in" onClick={onClose} />
-      <aside className={cn('absolute right-0 top-0 flex h-full w-full flex-col border-l border-white/10 bg-ink-850 shadow-2xl animate-slide-in', width)}>
+      <aside role="dialog" aria-modal="true" className={cn('absolute right-0 top-0 flex h-full w-full flex-col border-l border-white/10 bg-ink-850 shadow-2xl animate-slide-in', width)}>
         <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
           <div className="min-w-0 text-base font-semibold text-white">{title}</div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X className="h-4 w-4" /></Button>

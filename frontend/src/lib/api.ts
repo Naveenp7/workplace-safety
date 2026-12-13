@@ -113,7 +113,7 @@ export const api = {
     return request<Camera>('/cameras/upload', { method: 'POST', body: fd });
   },
   ingestToken: (id: number) => request<{ token: string; camera_name: string }>(`/cameras/${id}/ingest-token`, json('POST')),
-  networkInfo: () => request<{ lan_ip: string; frontend_port: number }>('/cameras/network-info'),
+  networkInfo: () => request<{ lan_ip: string; frontend_port: number; phone_port: number; phone_https: boolean }>('/cameras/network-info'),
 
   // zones
   zones: (camera_id?: number) => request<Zone[]>(`/zones${qs({ camera_id })}`),

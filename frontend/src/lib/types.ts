@@ -126,8 +126,6 @@ export interface Supervisor {
   name: string;
   title: string;
   phone: string;
-  email: string;
-  telegram_chat_id: string;
   whatsapp_apikey: string;
   channels: string[];
   receive_all: boolean;

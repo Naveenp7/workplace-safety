@@ -173,7 +173,7 @@ class Notification(Base):
     event_id: Mapped[int | None] = mapped_column(ForeignKey("safety_events.id", ondelete="CASCADE"), nullable=True, index=True)
     supervisor_id: Mapped[int | None] = mapped_column(ForeignKey("supervisors.id", ondelete="SET NULL"), nullable=True)
     recipient: Mapped[str] = mapped_column(String(200), default="")
-    channel: Mapped[str] = mapped_column(String(20))  # in_app | telegram | email | whatsapp | webhook
+    channel: Mapped[str] = mapped_column(String(20))  # in_app | whatsapp | webhook
     status: Mapped[str] = mapped_column(String(20), default="pending")  # sent | failed | skipped
     message: Mapped[str] = mapped_column(Text, default="")
     error: Mapped[str] = mapped_column(Text, default="")

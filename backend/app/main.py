@@ -113,7 +113,30 @@ def create_app(detector=None, autostart: bool = True) -> FastAPI:
         except Exception:
             pass
 
+    _serve_dashboard(app)
     return app
+
+
+def _serve_dashboard(app: FastAPI) -> None:
+    """Serve the built React dashboard (frontend/dist) so one process runs everything - no Node.js needed."""
+    from fastapi import HTTPException
+    from fastapi.responses import FileResponse
+
+    dist = settings.FRONTEND_DIST
+    if not (dist / "index.html").exists():
+        return
+    if (dist / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+    root = dist.resolve()
+
+    @app.get("/{path:path}", include_in_schema=False)
+    async def spa(path: str):
+        if path.startswith(("api/", "ws/", "snapshots/")):
+            raise HTTPException(404)
+        f = (root / path).resolve()
+        if path and f.is_file() and root in f.parents:
+            return FileResponse(f)
+        return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 app = create_app()

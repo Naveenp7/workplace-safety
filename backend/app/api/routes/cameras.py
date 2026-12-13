@@ -162,7 +162,9 @@ def _test_ok(frame, message: str, uri: str = "") -> dict:
 @router.get("/network-info")
 async def network_info(_: User = Depends(any_user)):
     ip = camera_service.lan_ip()
-    return {"lan_ip": ip, "frontend_port": 3000, "backend_port": 8000}
+    https_port = settings.PHONE_HTTPS_PORT
+    return {"lan_ip": ip, "frontend_port": 3000, "backend_port": settings.HTTP_PORT,
+            "phone_port": https_port or 3000, "phone_https": bool(https_port)}
 
 
 @router.get("/qr")

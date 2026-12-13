@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellRing, Mail, MessageCircle, Monitor, Pencil, Plus, Send, Trash2, UserCheck } from 'lucide-react';
+import { BellRing, MessageCircle, Monitor, Pencil, Plus, Send, Trash2, UserCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { useQuery } from '../hooks/useQuery';
 import { useAuth } from '../lib/auth';
@@ -11,13 +11,11 @@ import { EVENT_LABEL, cn, fmtTime, timeAgo } from '../lib/format';
 
 const CHANNELS = [
   { id: 'in_app', label: 'Dashboard', icon: <Monitor className="h-3.5 w-3.5" /> },
-  { id: 'telegram', label: 'Telegram', icon: <Send className="h-3.5 w-3.5" /> },
-  { id: 'email', label: 'Email', icon: <Mail className="h-3.5 w-3.5" /> },
   { id: 'whatsapp', label: 'WhatsApp', icon: <MessageCircle className="h-3.5 w-3.5" /> },
 ];
 
 const EMPTY: Partial<Supervisor> = {
-  name: '', title: 'Supervisor', phone: '', email: '', telegram_chat_id: '', whatsapp_apikey: '', channels: ['in_app'],
+  name: '', title: 'Supervisor', phone: '', whatsapp_apikey: '', channels: ['in_app'],
   receive_all: true, zone_ids: [], camera_ids: [], min_severity: 'medium', event_types: [], is_active: true,
 };
 
@@ -35,8 +33,6 @@ function SupervisorForm({ open, editing, onClose, onSaved }: { open: boolean; ed
   };
   const save = async () => {
     if (!d.name?.trim()) return toast.error('Name is required');
-    if (has('telegram') && !d.telegram_chat_id) return toast.error('Enter the Telegram chat ID or remove Telegram');
-    if (has('email') && !d.email) return toast.error('Enter an email address or remove Email');
     if (has('whatsapp') && (!d.phone || !d.whatsapp_apikey)) return toast.error('WhatsApp needs the phone number and the CallMeBot API key');
     setBusy(true);
     try {
@@ -70,27 +66,16 @@ function SupervisorForm({ open, editing, onClose, onSaved }: { open: boolean; ed
           </div>
         </div>
 
-        {(has('telegram') || has('email') || has('whatsapp')) && (
+        {has('whatsapp') && (
           <div className="grid gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 sm:grid-cols-2">
-            {has('telegram') && (
-              <Field label="Telegram chat ID" className="sm:col-span-2"
-                hint={<>Free & instant, with photo. Supervisor opens your bot in Telegram and presses Start, then sends any message to <b>@userinfobot</b> to get their ID. The bot token is set once in Settings.</>}>
-                <Input value={d.telegram_chat_id} onChange={(e) => setD({ ...d, telegram_chat_id: e.target.value })} placeholder="e.g. 123456789" className="font-mono" />
-              </Field>
-            )}
-            {has('email') && (
-              <Field label="Email" className="sm:col-span-2" hint="Uses the SMTP account in Settings (a free Gmail with an app password works).">
-                <Input type="email" value={d.email} onChange={(e) => setD({ ...d, email: e.target.value })} />
-              </Field>
-            )}
-            {has('whatsapp') && (<>
+            <>
               <Field label="WhatsApp number" hint="With country code, e.g. +919812345678">
                 <Input value={d.phone} onChange={(e) => setD({ ...d, phone: e.target.value })} className="font-mono" />
               </Field>
               <Field label="CallMeBot API key" hint={<>Free: the supervisor sends “I allow callmebot to send me messages” to CallMeBot on WhatsApp and gets a key back.</>}>
                 <Input value={d.whatsapp_apikey} onChange={(e) => setD({ ...d, whatsapp_apikey: e.target.value })} className="font-mono" />
               </Field>
-            </>)}
+            </>
           </div>
         )}
         {!has('whatsapp') && (

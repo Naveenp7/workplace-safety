@@ -14,15 +14,13 @@ from app.services.notifier import notifier
 
 router = APIRouter(tags=["Supervisors & Notifications"])
 
-CHANNELS = ("in_app", "telegram", "email", "whatsapp")
+CHANNELS = ("in_app", "whatsapp")
 
 
 class SupervisorIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     title: str = "Supervisor"
     phone: str = ""
-    email: str = ""
-    telegram_chat_id: str = ""
     whatsapp_apikey: str = ""
     channels: list[str] = ["in_app"]
     receive_all: bool = False
@@ -37,8 +35,6 @@ class SupervisorPatch(BaseModel):
     name: Optional[str] = None
     title: Optional[str] = None
     phone: Optional[str] = None
-    email: Optional[str] = None
-    telegram_chat_id: Optional[str] = None
     whatsapp_apikey: Optional[str] = None
     channels: Optional[list[str]] = None
     receive_all: Optional[bool] = None
@@ -49,8 +45,13 @@ class SupervisorPatch(BaseModel):
     is_active: Optional[bool] = None
 
 
+HIDDEN = {"email", "telegram_chat_id"}  # columns of removed alert channels (kept so old databases still load)
+
+
 def sup_out(s: Supervisor) -> dict:
-    return {c.name: getattr(s, c.name) for c in Supervisor.__table__.columns}
+    out = {c.name: getattr(s, c.name) for c in Supervisor.__table__.columns if c.name not in HIDDEN}
+    out["channels"] = [c for c in (s.channels or []) if c in CHANNELS]
+    return out
 
 
 def _check(data: dict) -> None:

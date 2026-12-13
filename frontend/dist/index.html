@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f5f9" />
+    <script>
+      // Apply the saved theme before first paint (light is the default) to avoid a flash.
+      try {
+        if (localStorage.getItem('safetyai.theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name=theme-color]').setAttribute('content', '#0a0e16');
+        }
+      } catch (e) {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <title>SafetyAI</title>
+    <script type="module" crossorigin src="/assets/index-B8dppkji.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CjgFX0RA.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

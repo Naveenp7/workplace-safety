@@ -1,9 +1,13 @@
 @echo off
-title SafetyAI - Demo mode
+title SafetyAI - DEMO (close this window to stop)
 cd /d "%~dp0"
-echo Demo mode: simulated site camera with workers (no webcam or AI models needed).
-echo Uses separate demo data in backend\demo_data. Sign in as admin / admin123.
-start "SafetyAI demo backend" /min cmd /k "cd /d %~dp0backend && call venv\Scripts\activate.bat && python scripts\demo.py"
-start "SafetyAI dashboard" /min cmd /k "cd /d %~dp0frontend && npm run dev"
-timeout /t 6 >nul
-start "" http://localhost:3000
+if not exist "%~dp0backend\venv\setup_ok.txt" (
+    echo Please run setup.bat first.
+    pause
+    exit /b 1
+)
+echo Demo mode: a simulated site camera with workers (no real camera needed).
+echo Uses separate demo data. Sign in as admin / admin123.
+echo Close this window to stop the demo.
+start "" cmd /c "timeout /t 8 >nul & start http://localhost:8000"
+"%~dp0backend\venv\Scripts\python.exe" "%~dp0backend\scripts\demo.py"

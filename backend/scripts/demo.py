@@ -134,7 +134,7 @@ def bootstrap() -> None:
     """Create the demo camera + zones through the public API once the server is up."""
     import httpx
 
-    base = "http://127.0.0.1:8000/api"
+    base = f"http://127.0.0.1:{os.environ.get('PORT', 8000)}/api"
     for _ in range(100):
         try:
             httpx.get(f"{base}/health", timeout=1)

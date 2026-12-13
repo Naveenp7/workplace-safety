@@ -252,3 +252,18 @@ def test_forecast_is_sane_for_short_history():
     assert all(f["expected"] == 0 for f in _forecast([0] * 28, date.today()))
     steady = _forecast([5] * 28, date.today())
     assert all(4 <= f["expected"] <= 6 for f in steady)
+
+
+def test_only_dashboard_and_whatsapp_alert_channels(client):
+    """Telegram and e-mail alerts were removed: they are rejected, and old saved values are not exposed."""
+    r = client.post("/api/supervisors", json={"name": "Old style", "channels": ["in_app", "telegram"]})
+    assert r.status_code == 400
+    r = client.post("/api/supervisors", json={"name": "Site lead", "channels": ["in_app", "whatsapp"],
+                                              "phone": "+919800000000", "whatsapp_apikey": "123"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["channels"] == ["in_app", "whatsapp"]
+    assert "telegram_chat_id" not in body and "email" not in body
+    settings = client.get("/api/settings").json()
+    flat = str(settings).lower()
+    assert "telegram" not in flat and "smtp" not in flat

@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     SNAPSHOT_DIR: Path = BACKEND_DIR / "snapshots"
     UPLOAD_DIR: Path = BACKEND_DIR / "uploads"
     FACE_DIR: Path = BACKEND_DIR / "face_data"
+    FRONTEND_DIST: Path = BACKEND_DIR.parent / "frontend" / "dist"  # built dashboard, served by the backend
+    HTTP_PORT: int = 8000          # dashboard on this computer: http://localhost:8000
+    PHONE_HTTPS_PORT: int = 0      # set by run.py (8443): HTTPS for phone cameras; 0 = not running
 
     # Model files (resolved inside MODELS_DIR when relative)
     POSE_MODEL: str = "yolov8n-pose.pt"

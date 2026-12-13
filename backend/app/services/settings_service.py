@@ -36,18 +36,12 @@ DEFAULTS: dict[str, Any] = {
     "stream_quality": 72,
     # --- notifications ---
     "notify_in_app": True,
-    "telegram_bot_token": "",
-    "smtp_host": "smtp.gmail.com",
-    "smtp_port": 587,
-    "smtp_user": "",
-    "smtp_password": "",
-    "smtp_from": "",
     "webhook_url": "",
-    "public_base_url": "",               # e.g. http://192.168.1.10:3000 (links in messages)
+    "public_base_url": "",               # e.g. http://192.168.1.10:8000 (links in messages)
     "site_name": "Main Site",
 }
 
-SECRET_KEYS = {"telegram_bot_token", "smtp_password"}
+SECRET_KEYS: set[str] = set()
 
 PERFORMANCE_PRESETS = {
     "speed": {"pose_imgsz": 416, "ppe_imgsz": 480, "object_imgsz": 416, "ppe_every": 2},

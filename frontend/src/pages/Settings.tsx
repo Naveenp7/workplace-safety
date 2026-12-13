@@ -129,17 +129,9 @@ export default function Settings() {
           <div className="space-y-4 p-5">
             <Field label="Site name (shown in alerts)"><Input value={v.site_name ?? ''} onChange={(e) => set('site_name', e.target.value)} /></Field>
             <Toggle checked={!!v.notify_in_app} onChange={(x) => set('notify_in_app', x)} label="Pop-up alerts on the dashboard" />
-            <Field label="Telegram bot token" hint={<>Create a free bot with <b>@BotFather</b> in Telegram (/newbot) and paste the token here.</>}>
-              <Input type="password" value={v.telegram_bot_token ?? ''} onChange={(e) => set('telegram_bot_token', e.target.value)} className="font-mono" autoComplete="off" />
-            </Field>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="SMTP server"><Input value={v.smtp_host ?? ''} onChange={(e) => set('smtp_host', e.target.value)} /></Field>
-              <Field label="Port"><Input type="number" value={v.smtp_port ?? 587} onChange={(e) => set('smtp_port', Number(e.target.value))} /></Field>
-              <Field label="SMTP user"><Input value={v.smtp_user ?? ''} onChange={(e) => set('smtp_user', e.target.value)} autoComplete="off" /></Field>
-              <Field label="SMTP password" hint="For Gmail use an App Password."><Input type="password" value={v.smtp_password ?? ''} onChange={(e) => set('smtp_password', e.target.value)} autoComplete="new-password" /></Field>
-            </div>
+            <p className="text-xs text-slate-500">Supervisors get alerts on this dashboard and, if you tick it for them, on WhatsApp (set per supervisor on the Supervisors page).</p>
             <Field label="Webhook URL (optional)" hint="POSTs every event as JSON - for n8n, Zapier, Home Assistant, etc."><Input value={v.webhook_url ?? ''} onChange={(e) => set('webhook_url', e.target.value)} /></Field>
-            <Field label="Dashboard address for links in messages" hint="e.g. http://192.168.1.10:3000"><Input value={v.public_base_url ?? ''} onChange={(e) => set('public_base_url', e.target.value)} /></Field>
+            <Field label="Dashboard address for links in messages" hint="e.g. http://192.168.1.10:8000"><Input value={v.public_base_url ?? ''} onChange={(e) => set('public_base_url', e.target.value)} /></Field>
           </div>
         </Card>
 

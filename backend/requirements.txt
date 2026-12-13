@@ -18,6 +18,7 @@ opencv-python-headless>=4.8
 numpy>=1.24
 shapely>=2.0
 pillow>=10.0
+cryptography>=41  # self-signed HTTPS certificate so phones can stream their camera
 
 # CPU acceleration: YOLO models are exported once and run with OpenVINO (Intel CPUs)
 # or ONNX Runtime - typically 2-3x faster than plain PyTorch on laptops.

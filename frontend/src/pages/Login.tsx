@@ -45,7 +45,7 @@ export default function Login() {
               [<ShieldCheck key="a" className="h-4 w-4" />, 'Helmet & vest checks on every person, every frame'],
               [<Eye key="b" className="h-4 w-4" />, 'Falls, restricted zones and blocked walkways'],
               [<Users key="c" className="h-4 w-4" />, 'Face recognition puts a name on every alert'],
-              [<Bell key="d" className="h-4 w-4" />, 'Supervisors alerted instantly on Telegram, email or WhatsApp'],
+              [<Bell key="d" className="h-4 w-4" />, 'Supervisors alerted instantly on the dashboard or WhatsApp'],
             ].map(([icon, text], i) => (
               <div key={i} className="flex items-center gap-3 text-sm text-slate-300">
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand-fg">{icon}</span>{text}
@@ -81,7 +81,7 @@ export default function Login() {
           </label>
           {error && <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</div>}
           <Button type="submit" variant="primary" loading={busy} className="h-10">Sign in</Button>
-          <p className="text-xs text-slate-500">First start: the account is <span className="kbd">admin</span> and the password is in the README. You will be asked to change it.</p>
+          <p className="text-xs text-slate-500">First start: sign in with <span className="kbd">admin</span> / <span className="kbd">admin123</span>. You will then choose your own password.</p>
         </form>
       </div>
     </div>

@@ -1,13 +1,10 @@
-"""Supervisor alerts over free channels: in-app (live dashboard), Telegram bot, e-mail (SMTP),
-WhatsApp (CallMeBot) and a generic webhook. Every delivery attempt is logged."""
+"""Supervisor alerts over free channels: in-app (live dashboard), WhatsApp (CallMeBot)
+and an optional generic webhook. Every delivery attempt is logged."""
 from __future__ import annotations
 
 import asyncio
 import logging
-import smtplib
-import ssl
 from datetime import datetime
-from email.message import EmailMessage
 from pathlib import Path
 from typing import Optional
 
@@ -22,6 +19,7 @@ from app.streaming.hub import hub
 
 logger = logging.getLogger(__name__)
 
+EXTERNAL_CHANNELS = ("whatsapp",)
 SEVERITY_RANK = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 TYPE_LABEL = {
     "ppe_violation": "PPE VIOLATION",
@@ -136,7 +134,7 @@ class Notifier:
                 jobs = []
                 for s in targets:
                     for ch in s.channels or []:
-                        if ch != "in_app":
+                        if ch in EXTERNAL_CHANNELS:  # channels removed in older versions are skipped
                             jobs.append((s, ch, self._send(ch, s, message, image)))
                 if settings_service.get("webhook_url"):
                     jobs.append((None, "webhook", self._webhook(event, message)))
@@ -159,58 +157,9 @@ class Notifier:
             logger.exception("Notification dispatch failed for event %s", event_id)
 
     async def _send(self, channel: str, s: Supervisor, message: str, image: Optional[Path]) -> tuple[bool, str]:
-        if channel == "telegram":
-            return await self.telegram(s.telegram_chat_id, message, image)
-        if channel == "email":
-            return await self.email(s.email, message, image)
         if channel == "whatsapp":
             return await self.whatsapp(s.phone, s.whatsapp_apikey, message)
         return False, f"Unknown channel {channel}"
-
-    async def telegram(self, chat_id: str, message: str, image: Optional[Path]) -> tuple[bool, str]:
-        token = settings_service.get("telegram_bot_token")
-        if not token:
-            return False, "Telegram bot token not configured (Settings > Notifications)"
-        if not chat_id:
-            return False, "Supervisor has no Telegram chat ID"
-        base = f"https://api.telegram.org/bot{token}"
-        if image is not None:
-            with open(image, "rb") as fh:
-                r = await self.client.post(f"{base}/sendPhoto", data={"chat_id": chat_id, "caption": message[:1024]},
-                                           files={"photo": (image.name, fh.read(), "image/jpeg")})
-        else:
-            r = await self.client.post(f"{base}/sendMessage", data={"chat_id": chat_id, "text": message})
-        return (r.status_code == 200, r.text[:300])
-
-    async def email(self, to: str, message: str, image: Optional[Path]) -> tuple[bool, str]:
-        host, user, pwd = settings_service.get("smtp_host"), settings_service.get("smtp_user"), settings_service.get("smtp_password")
-        if not (host and user and pwd):
-            return False, "SMTP not configured (Settings > Notifications)"
-        if not to:
-            return False, "Supervisor has no e-mail address"
-        msg = EmailMessage()
-        msg["Subject"] = message.splitlines()[0]
-        msg["From"] = settings_service.get("smtp_from") or user
-        msg["To"] = to
-        msg.set_content(message)
-        if image is not None:
-            msg.add_attachment(image.read_bytes(), maintype="image", subtype="jpeg", filename=image.name)
-        port = int(settings_service.get("smtp_port") or 587)
-
-        def _send() -> None:
-            ctx = ssl.create_default_context()
-            if port == 465:
-                with smtplib.SMTP_SSL(host, port, context=ctx, timeout=20) as srv:
-                    srv.login(user, pwd)
-                    srv.send_message(msg)
-            else:
-                with smtplib.SMTP(host, port, timeout=20) as srv:
-                    srv.starttls(context=ctx)
-                    srv.login(user, pwd)
-                    srv.send_message(msg)
-
-        await asyncio.to_thread(_send)
-        return True, ""
 
     async def whatsapp(self, phone: str, apikey: str, message: str) -> tuple[bool, str]:
         if not phone or not apikey:

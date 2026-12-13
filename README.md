@@ -1,181 +1,320 @@
-# SafetyAI: Workplace Safety Intelligence
+<div align="center">
 
-Real-time AI safety monitoring for construction and industrial sites. It runs **entirely on an ordinary CPU laptop or PC**, needs **no cloud** and costs **nothing to run**.
+<img src="docs/user-guide/img/icon.png" alt="SafetyAI logo" width="96" height="96">
 
-- **PPE compliance.** Every person on every camera is checked for a **helmet** and a **safety vest**. A helmet only counts on the head and a vest only on the torso. Each worker has one of four states: `PPE OK`, `No helmet`, `No vest`, `No helmet & vest`.
-- **Face recognition.** Enrol workers with a few photos, and alerts then name the person (for example, *"Ravi in Loading bay is not wearing: Helmet"*).
-- **Safety zones.** Draw them on the camera image:
-  - *PPE-required* areas.
-  - *Restricted / no-entry* areas, with an authorised-workers list.
-  - *Walkways*, where an obstruction alert fires if something blocks them too long.
-  - *Work areas*.
-- **Pose analytics.** **Fall detection**, prolonged **unsafe posture** (bending), and geofencing based on where a person's feet are.
-- **Events.** Each event has a cooldown and de-duplication, a full-scene snapshot plus a close-up, and an acknowledge / resolve / false-alarm workflow with notes. Events can be exported to CSV.
-- **Supervisor alerts, all free.** Supported channels:
-  - Dashboard pop-up with sound and desktop notifications.
-  - **Telegram** (with the photo).
-  - **Email**.
-  - **WhatsApp** (via CallMeBot).
-  - Webhook.
+# SafetyAI
 
-  Each supervisor can be limited to certain zones, cameras, severities and event types.
-- **Multiple cameras.**
-  - Laptop or USB webcam.
-  - **Phones**, either with the IP Webcam / DroidCam apps or with *no app at all* (scan a QR code and the phone browser streams).
-  - CCTV / RTSP cameras.
-  - Video files.
-- **Analytics.**
-  - Compliance trend.
-  - Events per day.
-  - Movement and violation **heatmaps**.
-  - Day-by-hour **risk grid**.
-  - Riskiest zones and repeat offenders.
-  - A **7-day incident forecast**.
-  - Written insights and a printable report.
-- **Role-based access.** Three roles: **Admin**, **Supervisor** and **Viewer**. Accounts use hashed passwords and JWT sessions, and the default password must be changed on first sign-in.
+### Every worker in PPE. Every risk spotted early.
+
+**Real-time AI safety monitoring for construction and industrial sites.**<br>
+Runs on an ordinary laptop. No cloud, no GPU, no subscription.
+
+[![Python](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React_18-dashboard-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![YOLOv8](https://img.shields.io/badge/YOLOv8-detection-111F68)](https://github.com/ultralytics/ultralytics)
+[![OpenVINO](https://img.shields.io/badge/OpenVINO-Intel_GPU%2FCPU-0071C5?logo=intel&logoColor=white)](https://github.com/openvinotoolkit/openvino)
+[![Tests](https://img.shields.io/badge/tests-45_passing-2ea44f)](#-tests)
+[![Platform](https://img.shields.io/badge/platform-Windows_%7C_Linux_%7C_macOS-lightgrey)](#-quick-start)
+
+[**Quick start**](#-quick-start) ·
+[**Features**](#-features) ·
+[**Screenshots**](#-screenshots) ·
+[**How it works**](#-how-it-works) ·
+[**Performance**](#-performance) ·
+[**User guide (PDF)**](SafetyAI_Setup_and_User_Guide.pdf)
+
+<br>
+
+<img src="docs/user-guide/img/00_hero.jpg" alt="SafetyAI dashboard" width="92%">
+
+</div>
 
 ---
 
-## Quick start (Windows)
+## 💡 Why SafetyAI?
 
-1. Install **Python 3.10 to 3.12** (tick *Add Python to PATH*) and **Node.js LTS**.
-2. Double-click **`setup.bat`**. It installs everything, including CPU-only PyTorch. No C++ compiler and no dlib are needed.
-3. Double-click **`START.bat`**. The dashboard opens at **https://localhost:3000**.
-   - The browser warns once about the certificate. It is your own computer's certificate, so choose *Advanced → Continue*. HTTPS is what lets phones use their cameras.
-4. Sign in as **`admin` / `admin123`**. You will be asked to set your own password.
-5. Go to **Cameras → Add camera**, then **Safety zones**, then **Workers & faces**, then **Supervisors & alerts**.
+Most site-safety AI products are expensive cloud services that need special cameras and powerful GPUs. SafetyAI is different:
 
-The first start converts the AI models to the fastest format for your CPU (OpenVINO or ONNX). This takes about a minute and happens only once.
+| | |
+|---|---|
+| 💻 **Runs on what you have** | Any Windows laptop or PC. On Intel laptops it uses the built-in graphics through OpenVINO: about **57 ms per frame**. |
+| 📷 **Uses the cameras you have** | Laptop webcams, old Android phones (no app needed, just scan a QR code), CCTV/RTSP cameras, or video files. |
+| 🔒 **Private by design** | Video, faces and events never leave the computer. No account, no internet needed after setup. |
+| 🆓 **Free to run** | Open-source models and free alert channels (dashboard pop-ups and WhatsApp). |
+| 🧑‍🔧 **Made for non-technical users** | One-click `setup.bat`, Start/Stop icons on the Desktop, and a [34-page illustrated guide](SafetyAI_Setup_and_User_Guide.pdf). |
 
-**No camera to hand?** Run **`DEMO.bat`**. It starts a simulated site with moving workers, one of them without a helmet, so you can see every feature working. Demo data is kept separately in `backend/demo_data`.
+---
 
-### Manual start (any OS)
+## ✨ Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⛑️ PPE compliance
+Every person on every camera is checked for a **helmet** and a **safety vest**. A helmet only counts on the head and a vest only on the torso, so a helmet held in the hand is not "PPE OK".
+
+### 🚧 Safety zones
+Draw areas on the camera image:
+- **PPE required**: alert when PPE is missing inside.
+- **Restricted / no entry**: with a list of allowed workers.
+- **Walkway**: alert when something blocks it too long.
+- **Work area**: names the place in alerts and reports.
+
+### 🧍 Pose analytics
+**Fall detection**, prolonged **unsafe bending**, and zone checks based on where a person's **feet** are, not just their box.
+
+### 🙂 Face recognition
+Register workers with 3–5 photos. Alerts then say **who** it was: *"Ravi in Loading bay is not wearing: Helmet"*.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔔 Supervisor alerts
+- Dashboard pop-up with sound and desktop notification.
+- **WhatsApp** messages (free, via CallMeBot).
+- Optional webhook for n8n, Zapier, Home Assistant…
+
+Each supervisor can cover the whole site or only certain zones, cameras, severities and event types.
+
+### 🗂️ Events workflow
+Each event has a full-scene snapshot and a close-up, plus cooldowns and de-duplication. Handle it with **Acknowledge / Resolve / False alarm** and notes, then export to CSV.
+
+### 📊 Analytics
+Compliance trend, events per day, movement and violation **heatmaps**, a day × hour **risk grid**, riskiest zones, a **7-day forecast**, written insights and a printable report.
+
+### 👥 Users and roles
+**Admin**, **Supervisor** and **Viewer** roles. Hashed passwords, JWT sessions, and a forced password change on first sign-in.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 📸 Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/live.jpg" alt="Live view"><br><sub><b>Live view:</b> every person is boxed, with their PPE state</sub></td>
+<td width="50%"><img src="docs/screenshots/zones.jpg" alt="Safety zones"><br><sub><b>Safety zones:</b> click corners on the camera picture</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/events.jpg" alt="Events"><br><sub><b>Events:</b> photo evidence, filters and CSV export</sub></td>
+<td><img src="docs/screenshots/analytics.jpg" alt="Analytics"><br><sub><b>Analytics:</b> trends, forecast and written insights</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/cameras.jpg" alt="Cameras"><br><sub><b>Cameras:</b> webcams, phones, CCTV and video files</sub></td>
+<td><img src="docs/screenshots/dashboard-dark.jpg" alt="Dark theme"><br><sub><b>Dark theme:</b> one click in the sidebar</sub></td>
+</tr>
+</table>
+
+**Colour legend on the video:** 🟩 full PPE · 🟧 one item missing · 🟥 helmet and vest missing · ⬜ still checking · 🟪 fall / recognised name.
+
+---
+
+## 🚀 Quick start
+
+### Windows (recommended): three double-clicks
+
+> 📘 **Non-technical users:** follow the illustrated [Setup and User Guide (PDF)](SafetyAI_Setup_and_User_Guide.pdf).
+
+| Step | Do this | What happens |
+|:---:|---|---|
+| **1** | Double-click **`setup.bat`** *(once per computer)* | Installs Python 3.11 if it's missing, CPU-only PyTorch and the AI models, optimises the models for this PC, and puts **SafetyAI - Start** / **SafetyAI - Stop** icons on the Desktop. Takes 10–20 min. |
+| **2** | Double-click **SafetyAI - Start** | One window runs everything and the browser opens **http://localhost:8000**. |
+| **3** | Sign in as **`admin` / `admin123`** | You are asked to choose your own password. |
+| **■** | Double-click **SafetyAI - Stop** | Everything shuts down. Your data is kept. |
+
+Then set up the site in this order: **Cameras → Safety zones → Workers & faces → Supervisors & alerts → Users & roles**.
+
+**Good to know**
+- No C++ compiler, no dlib and no Node.js are needed. The dashboard is pre-built in `frontend/dist`.
+- Phones stream over **https://&lt;this-pc-ip&gt;:8443**, using a self-signed certificate that is created automatically. Use **Cameras → Connect phone** to get a QR code.
+- Forgot the admin password? Run **`RESET_PASSWORD.bat`**.
+- No camera to hand? **`DEMO.bat`** starts a simulated site with moving workers, one of them without a helmet. Demo data is kept separately in `backend/demo_data`.
+
+### Linux / macOS / manual
 
 ```bash
-cd backend
-python -m venv venv && source venv/bin/activate      # Windows: venv\Scripts\activate
+git clone https://github.com/Naveenp7/workplace-safety.git
+cd workplace-safety/backend
+
+python -m venv venv && source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
-python scripts/download_models.py                    # only fetches files that are missing
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+python scripts/download_models.py                        # fetches only the files that are missing
 
-cd ../frontend
-npm install
-npm run dev:https        # or: npm run dev  (http, but phones cannot use their camera)
+python run.py                                            # dashboard: http://localhost:8000
+                                                         # phones:    https://<your-ip>:8443
 ```
+
+<details>
+<summary><b>Frontend development (hot reload)</b></summary>
+
+```bash
+cd frontend
+npm install
+npm run dev:https        # http://localhost:3000, proxied to the backend on :8000
+npm run build            # updates frontend/dist, which the backend serves
+```
+</details>
+
+<details>
+<summary><b>Configuration (<code>backend/.env</code>)</b></summary>
+
+Copy `backend/.env.example` to `backend/.env`. The most useful options:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DEVICE` | `auto` | `auto`, `cpu`, `gpu` (Intel iGPU via OpenVINO) or `cuda` |
+| `INFERENCE_THREADS` | `min(4, cores)` | CPU threads used for inference |
+| `HTTP_PORT` | `8000` | Dashboard port |
+| `PHONE_HTTPS_PORT` | `8443` | HTTPS port for phone cameras |
+
+Everything else (PPE rules, zones, thresholds, performance mode) is set in the app under **Settings**, with no restart needed.
+</details>
 
 ---
 
-## Connecting cameras
+## 📷 Connecting cameras
 
 | Camera | How |
 |---|---|
-| Laptop / USB webcam | *Laptop / USB webcam*, index `0` (or `1` for a second camera) |
-| Android phone (app) | Install **IP Webcam**, tap *Start server*, and enter the address it shows, e.g. `192.168.1.23:8080` |
-| Android / iPhone (app) | **DroidCam**: enter `192.168.1.23:4747` |
-| Any phone (no app) | Add a *Phone browser* camera, press **Connect phone** and scan the QR code. The link only allows streaming into that one camera and expires after 24 h |
-| CCTV / NVR | `rtsp://user:pass@IP:554/...`. Use the **sub-stream** for speed (Hikvision `/Streaming/Channels/102`, Dahua `/cam/realmonitor?channel=1&subtype=1`) |
-| Video file | Upload it. It plays in real time and loops |
+| 💻 Laptop / USB webcam | *Laptop / USB webcam*, index `0` (or `1` for a second camera) |
+| 📱 Any phone, **no app** | Add a *Phone browser* camera → **Connect phone** → scan the QR code. The link only streams into that one camera and expires after 24 h |
+| 📱 Android, IP Webcam app | Tap *Start server* in the app and enter the address it shows, e.g. `192.168.1.23:8080` |
+| 📱 DroidCam | Enter `192.168.1.23:4747` |
+| 🎥 CCTV / NVR | `rtsp://user:pass@IP:554/...`. Use the **sub-stream** for speed (Hikvision `/Streaming/Channels/102`, Dahua `/cam/realmonitor?channel=1&subtype=1`) |
+| 🎞️ Video file | Upload it. It plays in real time and loops |
 
-Phones and the PC must be on the **same Wi-Fi**. Use **Test connection** to see a preview before saving.
-
-## Supervisor notifications (free)
-
-- **Telegram** (recommended: instant, includes the photo):
-  1. In Telegram, talk to **@BotFather** and send `/newbot`.
-  2. Paste the token in **Settings → Notifications**.
-  3. Each supervisor opens your bot and presses *Start*.
-  4. Each supervisor gets their chat ID from **@userinfobot** and you add it to their entry.
-- **Email**: an SMTP account works. For Gmail, create an *App password* and use `smtp.gmail.com:587`.
-- **WhatsApp**: the supervisor sends *"I allow callmebot to send me messages"* to CallMeBot, then you enter the API key it replies with.
-
-Every alert includes:
-- the event and severity;
-- the worker's name and phone number, if recognised;
-- the zone, camera and time;
-- what to do next.
-
-Use **Send test** on each supervisor to check delivery. The *Delivery log* shows every message and any error.
+Phones and the PC must be on the **same Wi-Fi**. **Test connection** shows a preview before you save.
 
 ---
 
-## Performance on CPU
+## 🧠 How it works
 
-Pick a mode in **Settings → Performance**:
-
-| Mode | Use when |
-|---|---|
-| Speed | Older laptops, or 3 or more cameras |
-| Balanced (default) | Most PCs, 1 to 3 cameras |
-| Accuracy | Strong CPU, 1 or 2 cameras, small or distant workers |
-
-How it stays fast:
-- One inference thread serves every camera in turn, and each camera has its own analysis-fps limit (8 to 12 fps is plenty).
-- Capture threads keep only the newest frame, so there is no lag build-up.
-- Models are exported to **OpenVINO** (Intel) or **ONNX Runtime**. On a laptop with Intel graphics the models run on the **integrated GPU**, which leaves the CPU free for video. Every option is tested at start-up, and the app falls back to the next one if it fails.
-- Inference uses about 4 threads, not every core. On modern hybrid laptop CPUs, using all cores is 2 to 4× *slower*. Set `INFERENCE_THREADS` in `backend/.env` to override.
-- Compiled models are cached in `backend/models/cache`, so after the first start the models load in about 1 second.
-- Object detection for walkways runs only every *N* frames.
-- Face recognition runs only on people who are not yet identified, at most two face lookups per frame.
-
-Measured on a 12th-gen Intel i5-1240P laptop (Iris Xe graphics), time per analysed frame with all models running:
-
-| Mode | Before tuning (ONNX, all cores) | Now (OpenVINO, integrated GPU) |
-|---|---|---|
-| Speed | ~600 ms | ~40 ms |
-| Balanced | ~720 ms | ~57 ms |
-| Accuracy | ~1000 ms | ~85 ms |
-
-Run `python backend/scripts/benchmark.py` to measure your own PC.
-
-## How detection works (accuracy)
+```mermaid
+flowchart LR
+    A[📷 Cameras<br>webcam · phone · RTSP · file] --> B[Capture threads<br>newest frame only]
+    B --> C[Inference manager<br>OpenVINO · ONNX · torch]
+    C --> D[YOLOv8n-pose<br>people + 17 keypoints]
+    C --> E[PPE model<br>helmet · vest · no-helmet · no-vest]
+    C --> F[YOLOv8n<br>walkway objects]
+    D & E & F --> G[Tracker + PPE association<br>head/torso regions, smoothing]
+    G --> H[Zones · falls · posture]
+    G --> I[YuNet + SFace<br>face identity]
+    H & I --> J[Event engine<br>cooldown, de-dup, snapshots]
+    J --> K[(SQLite)]
+    J --> L[🔔 Dashboard · WhatsApp · webhook]
+    K --> M[React dashboard<br>WebSocket live video]
+```
 
 | Stage | Model / method |
 |---|---|
-| People + 17 keypoints | YOLOv8n-pose |
+| People + 17 body keypoints | YOLOv8n-pose |
 | Helmet / vest / no-helmet / no-vest | YOLOv8 construction-PPE model |
 | Walkway obstructions | YOLOv8n (COCO) |
-| Faces | OpenCV YuNet detector + SFace recogniser (128-d, cosine similarity) |
+| Faces | OpenCV **YuNet** detector + **SFace** recogniser (128-d, cosine similarity). No dlib |
 
-PPE association rules:
-- Helmets are matched to the **head region** derived from the keypoints, and vests to the **torso region**.
-- Matching is one-to-one: two workers can never share one helmet.
-- *No-helmet* and *no-vest* detections count as negative evidence.
-
-Smoothing: each tracked worker has a smoothed score per PPE item, with hysteresis, plus a *violation must last N seconds* rule. One missed frame never raises an alarm.
-
-Face identity needs several votes before it is assigned, which avoids wrong names from a single bad frame.
+**Why it's accurate**
+- **Body-aware PPE matching.** Helmets are matched to the **head region** taken from the keypoints, and vests to the **torso region**. Matching is one-to-one, so two workers can never share one helmet. *No-helmet* and *no-vest* detections count as negative evidence.
+- **No flicker alarms.** Each tracked worker has a smoothed score per PPE item with hysteresis, plus a *must last N seconds* rule. One missed frame never raises an alarm.
+- **Stable identities.** A face name needs several matching votes before it is assigned, so one bad frame can't produce a wrong name.
 
 ---
 
-## Project layout
+## ⚡ Performance
+
+Measured on a 12th-gen Intel i5-1240P laptop (Iris Xe graphics). Time per analysed frame, all models running:
+
+| Mode | Before tuning (ONNX, all cores) | **Now (OpenVINO, integrated GPU)** |
+|---|---:|---:|
+| Speed | ~600 ms | **~40 ms** |
+| Balanced *(default)* | ~720 ms | **~57 ms** |
+| Accuracy | ~1000 ms | **~85 ms** |
+
+**How it stays fast**
+- One inference thread serves every camera in turn, and each camera has its own analysis-fps limit (8–12 fps is plenty).
+- Capture threads keep only the newest frame, so lag never builds up.
+- Models are exported to **OpenVINO** (Intel GPU/CPU) or **ONNX Runtime**. Each backend is tested at start-up, with automatic fallback.
+- Inference uses about 4 threads, not every core. On hybrid laptop CPUs, using all cores is 2–4× *slower*.
+- Compiled models are cached, so after the first start they load in about 1 second.
+- Object detection and face recognition run only as often as needed.
+
+Run `python backend/scripts/benchmark.py` to measure your own machine. Choose **Speed / Balanced / Accuracy** in **Settings → Performance**.
+
+---
+
+## 🗂️ Project layout
 
 ```
-backend/
-  app/
-    api/            REST + WebSocket routes (auth, cameras, zones, events, workers, supervisors, analytics)
-    vision/         detector, tracker, PPE logic, pose/fall, zones, faces, annotation
-    streaming/      capture threads, per-camera pipeline, inference manager, WebSocket hub
-    services/       event engine, notifier, analytics/forecast, settings, workers
-    models/         SQLAlchemy models (SQLite, WAL mode)
-  scripts/          demo.py (simulated site), download_models.py
-  models/           model weights (+ cache/ with CPU-optimised exports)
-  data/             database, secret key (created at first start, never commit)
-frontend/           React + TypeScript + Tailwind dashboard
-tests/backend/      pytest: vision unit tests + end-to-end API/pipeline tests
+├── setup.bat · START.bat · STOP.bat · DEMO.bat · RESET_PASSWORD.bat   one-click scripts (Windows)
+├── SafetyAI_Setup_and_User_Guide.pdf                                  illustrated guide for end users
+├── backend/
+│   ├── run.py              starts the dashboard (:8000) and phone HTTPS (:8443) in one process
+│   ├── app/
+│   │   ├── api/            REST + WebSocket routes (auth, cameras, zones, events, workers, supervisors, analytics)
+│   │   ├── vision/         detector, tracker, PPE logic, pose/fall, zones, faces, annotation
+│   │   ├── streaming/      capture threads, per-camera pipeline, inference manager, WebSocket hub
+│   │   ├── services/       event engine, notifier, analytics/forecast, settings, workers
+│   │   └── models/         SQLAlchemy models (SQLite, WAL mode)
+│   ├── scripts/            demo, model download/prepare, benchmark, admin reset
+│   └── models/             model weights (+ cache/ with optimised exports)
+├── frontend/               React 18 + TypeScript + Tailwind dashboard (pre-built in dist/)
+├── docs/                   user-guide sources (HTML → PDF) and screenshots
+└── tests/backend/          pytest: vision unit tests, end-to-end API/pipeline tests, real-model tests
 ```
 
-## Tests
+---
+
+## 🧪 Tests
 
 ```bash
-python -m pytest tests -q
+python -m pytest tests -q        # 45 passed
 ```
 
-The end-to-end tests run the real server, capture, pipeline, events, snapshots, notifications, analytics and WebSocket stream, using a scripted detector and a synthetic video. They need no camera or GPU.
+The end-to-end tests run the real server, capture, pipeline, events, snapshots, notifications, analytics and WebSocket stream. They use a scripted detector and a synthetic video, so no camera or GPU is needed. The real-model tests check helmet, vest and face detection on sample images.
 
-## Security notes
+---
 
-- Change the default admin password; the app forces this on first sign-in.
-- Session tokens are signed with a random key stored in `backend/data/secret.key`.
-- Supervisor secrets (bot token, SMTP password) are stored in the local database and masked in the UI and API.
-- `backend/data`, snapshots and face data are git-ignored. They contain personal data.
+## 🔐 Security and privacy
+
+- Everything stays on your computer: video, snapshots, faces and the database live in `backend/`.
+- The default admin password **must** be changed on first sign-in.
+- Session tokens are signed with a random key created at first start (`backend/data/secret.key`).
+- Phone camera links are single-camera, signed and expire after 24 h.
+- `backend/data`, snapshots, uploads and face data are git-ignored, because they contain personal data. **Never commit them.**
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome: bug reports, new camera types, better models and translations.
+
+1. Fork the repo and create a branch: `git checkout -b feature/my-idea`
+2. Run the tests: `python -m pytest tests -q`
+3. If you changed the dashboard, rebuild it: `cd frontend && npm run build`
+4. Open a pull request describing **what** changed and **why**.
+
+---
+
+## 🙏 Built with
+
+[Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics) ·
+[OpenVINO](https://github.com/openvinotoolkit/openvino) ·
+[ONNX Runtime](https://onnxruntime.ai/) ·
+[OpenCV (YuNet, SFace)](https://github.com/opencv/opencv_zoo) ·
+[FastAPI](https://fastapi.tiangolo.com/) ·
+[SQLAlchemy](https://www.sqlalchemy.org/) ·
+[React](https://react.dev/) ·
+[Vite](https://vitejs.dev/) ·
+[Tailwind CSS](https://tailwindcss.com/) ·
+[Recharts](https://recharts.org/) ·
+[CallMeBot](https://www.callmebot.com/)
+
+<div align="center">
+<br>
+<sub>Made to keep people safe at work. ⛑️</sub>
+</div>

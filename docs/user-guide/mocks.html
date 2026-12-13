@@ -1,0 +1,142 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:30px;background:#e9edf3;font-family:"Segoe UI",Arial,sans-serif;}
+.scene{display:inline-block;margin:0 0 40px 0;vertical-align:top}
+.win{background:#fff;border:1px solid #c9ced6;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.18);overflow:hidden}
+.tb{height:34px;display:flex;align-items:center;padding:0 12px;font-size:13px;color:#222;background:#f3f3f3;border-bottom:1px solid #ddd}
+.tb .dots{margin-left:auto;letter-spacing:18px;color:#555}
+.cons .tb{background:#1f1f1f;color:#ddd;border-color:#333}
+.cons pre{margin:0;background:#0c0c0c;color:#cccccc;font:14px/1.45 Consolas,monospace;padding:14px 18px;white-space:pre}
+.g{color:#16c60c}.y{color:#f9f1a5}.c{color:#61d6d6}
+.row{display:flex;align-items:center;gap:12px;padding:7px 16px;font-size:14px;color:#111;border-bottom:1px solid #f2f2f2}
+.row .ic{width:22px;height:22px;border-radius:4px;display:grid;place-items:center;font-size:12px}
+.fold{background:#f8d775}.bat{background:#4a4a4a;color:#fff;font-size:9px!important}.doc{background:#dfe6f0}
+.row .t{color:#666;margin-left:auto;font-size:12px;width:170px}
+.ss{background:#0078d4;color:#fff;padding:26px 30px;width:470px;height:300px;position:relative;box-sizing:border-box;font-size:14px;line-height:1.5}
+.ss h2{font-weight:400;font-size:26px;margin:4px 0 14px}
+.ss a{color:#fff;text-decoration:underline}
+.ss .btns{position:absolute;right:20px;bottom:18px;display:flex;gap:8px}
+.ss .btn{border:2px solid #fff;padding:6px 22px;font-size:14px}
+.desk{width:520px;height:250px;border-radius:10px;background:linear-gradient(135deg,#2a5298,#1e3c72);display:flex;align-items:flex-start;gap:46px;padding:36px 50px;box-sizing:border-box}
+.icon{width:110px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}
+.icon img{width:64px;height:64px;display:block;margin:0 auto 8px}
+.fw{width:560px}.fw .body{padding:18px 22px;font-size:14px;color:#111;line-height:1.5}
+.fw h3{margin:0 0 10px;font-size:17px;font-weight:600}
+.btnw{display:inline-block;padding:6px 18px;border:1px solid #999;border-radius:4px;background:#fdfdfd;font-size:14px}
+.btnw.primary{background:#0067c0;color:#fff;border-color:#0067c0}
+.phone{width:330px;height:640px;border-radius:38px;background:#111;padding:14px;box-sizing:border-box}
+.scr{background:#fff;width:100%;height:100%;border-radius:26px;overflow:hidden;position:relative;font-family:Roboto,Arial,sans-serif}
+.bar{background:#f1f3f4;padding:10px 14px;font-size:12px;color:#5f6368;border-bottom:1px solid #ddd}
+</style></head><body>
+
+<div class="scene" id="m_folder"><div class="win" style="width:640px">
+ <div class="tb">📁&nbsp; w2.0 &nbsp;&nbsp;›&nbsp; Desktop<span class="dots">— ☐ ✕</span></div>
+ <div class="row" style="color:#666;font-size:12px"><span style="width:22px"></span>Name<span class="t">Type</span></div>
+ <div class="row"><span class="ic fold"></span>backend<span class="t">File folder</span></div>
+ <div class="row"><span class="ic fold"></span>frontend<span class="t">File folder</span></div>
+ <div class="row"><span class="ic bat">BAT</span>DEMO.bat<span class="t">Windows Batch File</span></div>
+ <div class="row"><span class="ic doc">≡</span>README.md<span class="t">MD File</span></div>
+ <div class="row"><span class="ic bat">BAT</span>RESET_PASSWORD.bat<span class="t">Windows Batch File</span></div>
+ <div class="row"><span class="ic doc"><img src="img/icon.png" width="18"></span>safetyai.ico<span class="t">Icon</span></div>
+ <div class="row" id="f_setup"><span class="ic bat">BAT</span><b>setup.bat</b><span class="t">Windows Batch File</span></div>
+ <div class="row" id="f_start"><span class="ic bat">BAT</span>START.bat<span class="t">Windows Batch File</span></div>
+ <div class="row" id="f_stop"><span class="ic bat">BAT</span>STOP.bat<span class="t">Windows Batch File</span></div>
+</div></div><br>
+
+<div class="scene" id="m_smartscreen" style="display:inline-flex;gap:30px">
+ <div class="ss"><div style="font-size:12px;opacity:.9">✕</div><h2>Windows protected your PC</h2>
+  Microsoft Defender SmartScreen prevented an unrecognised app from starting. Running this app might put your PC at risk.<br><br><a id="ss_more">More info</a>
+  <div class="btns"><span class="btn">Don't run</span></div></div>
+ <div class="ss"><div style="font-size:12px;opacity:.9">✕</div><h2>Windows protected your PC</h2>
+  App: setup.bat<br>Publisher: Unknown publisher<br><br>
+  <div class="btns"><span class="btn" id="ss_run">Run anyway</span><span class="btn">Don't run</span></div></div>
+</div><br>
+
+<div class="scene cons" id="m_setup"><div class="win" style="width:760px">
+<div class="tb">C:\WINDOWS\system32\cmd.exe — SafetyAI - Setup (one time only)<span class="dots">— ☐ ✕</span></div>
+<pre>
+ ==============================================================
+   SafetyAI - ONE-TIME SETUP
+ ==============================================================
+ [1/6] Checking Python...
+       <span class="g">[OK]</span> Python found
+ [2/6] Preparing SafetyAI's private Python folder...
+       <span class="g">[OK]</span>
+ [3/6] Installing AI and server packages (the longest step)...
+       <span class="g">[OK]</span> Packages installed
+ [4/6] Downloading AI model files...
+       <span class="g">[ok]</span>   yolov8n-pose.pt  ·  construction_ppe_model.pt  ·  ...
+ [5/6] Preparing the dashboard...
+       <span class="g">[OK]</span> Dashboard is ready
+ [6/6] Optimising the AI for this computer (about 1 minute)...
+       <span class="g">[OK]</span> Shortcuts "SafetyAI - Start" and "SafetyAI - Stop" added
+ ==============================================================
+<span class="y" id="setup_done">   SETUP COMPLETE!
+   To start SafetyAI: double-click "SafetyAI - Start" on the Desktop
+   To stop SafetyAI:  double-click "SafetyAI - Stop"</span>
+ ==============================================================
+ Press any key to continue . . .</pre></div></div><br>
+
+<div class="scene" id="m_desktop"><div class="desk">
+ <div class="icon" id="d_start"><img src="img/icon.png">SafetyAI - Start</div>
+ <div class="icon" id="d_stop"><img src="img/icon.png">SafetyAI - Stop</div>
+</div></div><br>
+
+<div class="scene cons" id="m_running"><div class="win" style="width:760px">
+<div class="tb">SafetyAI - RUNNING  (close this window to stop)<span class="dots">— ☐ ✕</span></div>
+<pre>
+Starting SafetyAI... (the first start prepares the AI models - about 1 minute)
+
+==============================================================
+  <span class="g">SafetyAI is RUNNING</span>
+==============================================================
+  Dashboard (this computer):  <span class="c">http://localhost:8000</span>
+  Phone cameras (same Wi-Fi): <span class="c">https://192.168.1.10:8443</span>
+     -> easiest: Cameras page > phone camera > 'Connect phone' QR code
+
+  <span class="y">To STOP: close this window, or press Ctrl+C here.</span>
+==============================================================
+12:25:08 | INFO    | safetyai | SafetyAI backend ready
+</pre></div></div><br>
+
+<div class="scene" id="m_firewall"><div class="win fw">
+ <div class="tb">Windows Security Alert<span class="dots">✕</span></div>
+ <div class="body"><h3>Windows Defender Firewall has blocked some features of this app</h3>
+  Name: Python<br>Publisher: Python Software Foundation<br><br>
+  Allow Python to communicate on these networks:<br>
+  <div id="fw_private" style="display:inline-block;margin:6px 0">☑ Private networks, such as my home or work network</div><br>
+  ☐ Public networks, such as those in airports and cafés<br><br>
+  <div style="text-align:right"><span class="btnw primary" id="fw_allow">Allow access</span>&nbsp; <span class="btnw">Cancel</span></div>
+ </div></div></div><br>
+
+<div class="scene cons" id="m_stop"><div class="win" style="width:560px">
+<div class="tb">SafetyAI - Stop<span class="dots">— ☐ ✕</span></div>
+<pre>
+
+  <span class="g">SafetyAI has been stopped. Cameras are off.</span>
+
+</pre></div></div><br>
+
+<div class="scene" id="m_phone_warn" style="display:inline-flex;gap:30px">
+ <div class="phone"><div class="scr"><div class="bar">🔒̸ https://192.168.1.10:8443/phone/1…</div>
+  <div style="padding:26px 22px;font-size:14px;color:#202124;line-height:1.5">
+   <div style="font-size:40px;color:#d93025">⚠</div>
+   <div style="font-size:22px;margin:8px 0 12px">Your connection is not private</div>
+   Attackers might be trying to steal your information from <b>192.168.1.10</b>.<br><br>
+   <span id="pw_adv" style="color:#1a73e8;font-weight:500">Advanced</span>
+   <div style="margin-top:110px;text-align:right"><span style="background:#1a73e8;color:#fff;padding:9px 18px;border-radius:4px">Back to safety</span></div>
+  </div></div></div>
+ <div class="phone"><div class="scr"><div class="bar">🔒̸ https://192.168.1.10:8443/phone/1…</div>
+  <div style="padding:26px 22px;font-size:14px;color:#202124;line-height:1.5">
+   <div style="font-size:22px;margin:8px 0 12px">Your connection is not private</div>
+   This server could not prove that it is 192.168.1.10; its security certificate is not trusted by your device.<br><br>
+   <span id="pw_proceed" style="color:#5f6368;text-decoration:underline">Proceed to 192.168.1.10 (unsafe)</span>
+  </div></div></div>
+</div><br>
+
+<div class="scene" id="m_ipwebcam"><div class="phone"><div class="scr" style="background:#263238;color:#fff">
+  <div style="background:#37474f;padding:16px;font-size:17px">Camera app (e.g. IP Webcam)</div>
+  <div style="padding:16px;font-size:14px;line-height:2;color:#cfd8dc">Video preferences<br>Power management<br>Connection settings<br>…</div>
+  <div id="ip_start" style="margin:30px 16px;background:#1e88e5;text-align:center;padding:12px;border-radius:4px;font-size:15px">START SERVER</div>
+  <div style="position:absolute;bottom:0;left:0;right:0;background:#000;padding:14px;font-size:13px;line-height:1.5">Go to:<br><span id="ip_addr" style="font-size:18px;color:#ffeb3b">http://192.168.1.23:8080</span></div>
+ </div></div></div>
+</body></html>

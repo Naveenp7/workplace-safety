@@ -32,7 +32,7 @@ const PRESETS: Preset[] = [
   },
   {
     type: 'browser', title: 'Phone browser (no app)', text: 'Scan a QR code - the phone streams from its browser', icon: <QrCode className="h-5 w-5" />,
-    placeholder: '', help: <>After saving, press <b>Connect phone</b> and scan the QR code. Requires the HTTPS dev server (<span className="kbd">START.bat</span> does this).</>,
+    placeholder: '', help: <>After saving, press <b>Connect phone</b> and scan the QR code. Works when SafetyAI was started with <span className="kbd">START.bat</span>.</>,
   },
   {
     type: 'rtsp', title: 'CCTV / IP camera (RTSP)', text: 'Hikvision, Dahua, CP Plus, ONVIF cameras', icon: <Cctv className="h-5 w-5" />,
@@ -163,6 +163,7 @@ function CameraForm({ open, onClose, editing, onSaved }: { open: boolean; onClos
 function PhoneConnect({ cam, onClose }: { cam: Cam | null; onClose: () => void }) {
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
+  const [httpsReady, setHttpsReady] = useState(true);
   const toast = useToast();
   useEffect(() => {
     if (!cam) return;
@@ -171,7 +172,10 @@ function PhoneConnect({ cam, onClose }: { cam: Cam | null; onClose: () => void }
     Promise.all([api.networkInfo(), api.ingestToken(cam.id)])
       .then(([net, tok]) => {
         const host = ['localhost', '127.0.0.1'].includes(location.hostname) ? net.lan_ip : location.hostname;
-        setUrl(`https://${host}:${location.port || net.frontend_port}/phone/${cam.id}?t=${encodeURIComponent(tok.token)}`);
+        // START.bat serves phones on a separate HTTPS port; the dev server (npm run dev:https) uses its own port
+        const port = location.protocol === 'https:' ? location.port || '443' : String(net.phone_port);
+        setHttpsReady(location.protocol === 'https:' || net.phone_https);
+        setUrl(`https://${host}:${port}/phone/${cam.id}?t=${encodeURIComponent(tok.token)}`);
       })
       .catch((e) => setError(e.message));
   }, [cam]);
@@ -183,7 +187,7 @@ function PhoneConnect({ cam, onClose }: { cam: Cam | null; onClose: () => void }
           <ol className="space-y-3 text-sm text-slate-300">
             <li><b className="text-white">1.</b> Connect the phone to the same Wi-Fi as this computer.</li>
             <li><b className="text-white">2.</b> Scan the QR code with the phone camera.</li>
-            <li><b className="text-white">3.</b> The browser warns about the certificate (it is your own computer) - tap <i>Advanced → Proceed</i>.</li>
+            <li><b className="text-white">3.</b> The phone warns that the connection is not private (it is your own computer) - tap <i>Advanced → Proceed</i>.</li>
             <li><b className="text-white">4.</b> Allow camera access and tap <b>Start streaming</b>. Keep the screen on.</li>
             <li className="pt-1">
               <Button size="sm" icon={<Copy className="h-3.5 w-3.5" />} onClick={() => { navigator.clipboard?.writeText(url); toast.success('Link copied'); }}>Copy link</Button>
@@ -192,9 +196,9 @@ function PhoneConnect({ cam, onClose }: { cam: Cam | null; onClose: () => void }
           </ol>
         </div>
       )}
-      {location.protocol !== 'https:' && url && (
+      {!httpsReady && url && (
         <p className="mt-4 rounded-lg border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-          This dashboard is open over plain HTTP. Phones only allow the camera over HTTPS, so start the frontend with <span className="kbd">START.bat</span> (it runs the HTTPS server) before scanning.
+          This dashboard is open over plain HTTP. Phones only allow the camera over HTTPS, so start SafetyAI with <span className="kbd">START.bat</span> (it also runs the secure phone server) before scanning.
         </p>
       )}
     </Modal>
