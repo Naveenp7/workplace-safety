@@ -84,7 +84,7 @@ function Editor({ src, zones, draft, selectedId, onAddPoint, onMovePoint, onSele
 
   return (
     // the box takes exactly the image's aspect ratio, so normalised coordinates map 1:1 onto the camera frame
-    <div ref={box} className="relative w-full select-none overflow-hidden rounded-xl bg-black ring-1 ring-white/10" style={{ aspectRatio: String(aspect) }}>
+    <div ref={box} className="dark relative w-full select-none overflow-hidden rounded-xl bg-black ring-1 ring-white/10" style={{ aspectRatio: String(aspect) }}>
       <img src={src} alt="Camera view" className="absolute inset-0 h-full w-full" draggable={false}
         onLoad={(e) => setAspect(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight || 16 / 9)} />
       <svg viewBox={`0 0 1000 ${H}`} className={cn('absolute inset-0 h-full w-full', draft ? 'cursor-crosshair' : 'cursor-default')}

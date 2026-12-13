@@ -214,7 +214,7 @@ export default function Supervisors() {
           {list.data?.map((s) => (
             <Card key={s.id} className={cn('p-4', !s.is_active && 'opacity-60')}>
               <div className="flex flex-wrap items-start gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-sm font-bold text-brand">{s.name.slice(0, 2).toUpperCase()}</div>
+                <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-sm font-bold text-brand-fg">{s.name.slice(0, 2).toUpperCase()}</div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2"><h3 className="font-semibold text-white">{s.name}</h3>{!s.is_active && <Badge>paused</Badge>}</div>
                   <p className="text-xs text-slate-400">{s.title} · {s.receive_all || (!s.zone_ids.length && !s.camera_ids.length) ? 'Whole site' : `${s.zone_ids.length} zones, ${s.camera_ids.length} cameras`} · {s.min_severity}+</p>

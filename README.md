@@ -112,9 +112,21 @@ Pick a mode in **Settings → Performance**:
 How it stays fast:
 - One inference thread serves every camera in turn, and each camera has its own analysis-fps limit (8 to 12 fps is plenty).
 - Capture threads keep only the newest frame, so there is no lag build-up.
-- Models are exported to **OpenVINO** (Intel) or **ONNX Runtime**, typically 2 to 3× faster than plain PyTorch.
+- Models are exported to **OpenVINO** (Intel) or **ONNX Runtime**. On a laptop with Intel graphics the models run on the **integrated GPU**, which leaves the CPU free for video. Every option is tested at start-up, and the app falls back to the next one if it fails.
+- Inference uses about 4 threads, not every core. On modern hybrid laptop CPUs, using all cores is 2 to 4× *slower*. Set `INFERENCE_THREADS` in `backend/.env` to override.
+- Compiled models are cached in `backend/models/cache`, so after the first start the models load in about 1 second.
 - Object detection for walkways runs only every *N* frames.
 - Face recognition runs only on people who are not yet identified, at most two face lookups per frame.
+
+Measured on a 12th-gen Intel i5-1240P laptop (Iris Xe graphics), time per analysed frame with all models running:
+
+| Mode | Before tuning (ONNX, all cores) | Now (OpenVINO, integrated GPU) |
+|---|---|---|
+| Speed | ~600 ms | ~40 ms |
+| Balanced | ~720 ms | ~57 ms |
+| Accuracy | ~1000 ms | ~85 ms |
+
+Run `python backend/scripts/benchmark.py` to measure your own PC.
 
 ## How detection works (accuracy)
 

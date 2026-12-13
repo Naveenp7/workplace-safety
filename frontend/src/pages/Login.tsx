@@ -33,7 +33,7 @@ export default function Login() {
       <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl border border-white/10 bg-ink-850/90 shadow-2xl backdrop-blur md:grid-cols-2">
         <div className="hidden flex-col justify-between bg-gradient-to-br from-ink-800 to-ink-950 p-10 md:flex">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-brand text-ink-950 shadow-glow"><HardHat className="h-6 w-6" strokeWidth={2.4} /></div>
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-brand text-onbrand shadow-glow"><HardHat className="h-6 w-6" strokeWidth={2.4} /></div>
             <div>
               <div className="text-lg font-bold text-white">SafetyAI</div>
               <div className="text-xs uppercase tracking-[0.16em] text-slate-500">Workplace safety intelligence</div>
@@ -48,7 +48,7 @@ export default function Login() {
               [<Bell key="d" className="h-4 w-4" />, 'Supervisors alerted instantly on Telegram, email or WhatsApp'],
             ].map(([icon, text], i) => (
               <div key={i} className="flex items-center gap-3 text-sm text-slate-300">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand">{icon}</span>{text}
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand-fg">{icon}</span>{text}
               </div>
             ))}
           </div>
@@ -57,7 +57,7 @@ export default function Login() {
         <form onSubmit={submit} className="flex flex-col justify-center gap-5 p-8 sm:p-10">
           <div className="md:hidden">
             <div className="mb-6 flex items-center gap-3">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-ink-950"><HardHat className="h-5 w-5" /></div>
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-onbrand"><HardHat className="h-5 w-5" /></div>
               <span className="text-lg font-bold text-white">SafetyAI</span>
             </div>
           </div>

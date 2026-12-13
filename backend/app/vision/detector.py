@@ -48,24 +48,109 @@ def normalize_ppe_label(name: str) -> Optional[str]:
     return None
 
 
-def _available_backend() -> str:
+def cpu_threads() -> int:
+    """Inference threads. Using every logical core is 2-4x *slower* on hybrid Intel CPUs (P+E cores)
+    and with hyper-threading; ~4 threads is the sweet spot for nano models on laptops."""
+    env = os.environ.get("INFERENCE_THREADS")
+    if env and env.isdigit():
+        return max(1, int(env))
+    try:
+        import psutil
+        physical = psutil.cpu_count(logical=False) or 4
+    except Exception:
+        physical = max(1, (os.cpu_count() or 4) // 2)
+    return max(1, min(4, physical))
+
+
+_ov_cache_enabled = False
+
+
+def _enable_openvino_cache() -> None:
+    """Persist compiled OpenVINO blobs so GPU/CPU compilation (~10 s per model) only happens once.
+    Ultralytics creates its own ov.Core(), so every Core gets the cache directory set on creation."""
+    global _ov_cache_enabled
+    if _ov_cache_enabled:
+        return
+    try:
+        import openvino as ov
+
+        cache_dir = str(settings.MODELS_DIR / "cache" / "openvino_blobs")
+        os.makedirs(cache_dir, exist_ok=True)
+        base_core = ov.Core
+
+        class CachedCore(base_core):  # type: ignore[misc, valid-type]
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                try:
+                    self.set_property({"CACHE_DIR": cache_dir})
+                except Exception:
+                    pass
+
+        ov.Core = CachedCore
+        _ov_cache_enabled = True
+    except Exception:
+        pass
+
+
+def _openvino_devices() -> list[str]:
+    try:
+        import openvino as ov
+        return list(ov.Core().available_devices)
+    except Exception:
+        return []
+
+
+def _candidates() -> list[tuple[str, str]]:
+    """(backend, device) options in order of preference for this machine."""
     pref = settings.ACCELERATION.lower()
-    if pref == "torch":
-        return "torch"
+    dev = settings.DEVICE.lower()
+    out: list[tuple[str, str]] = []
     if pref in ("auto", "openvino"):
-        try:
-            import openvino  # noqa: F401
-            return "openvino"
-        except Exception:
-            if pref == "openvino":
-                logger.warning("OpenVINO requested but not installed; falling back")
+        devices = _openvino_devices()
+        if devices:
+            _enable_openvino_cache()
+            # Intel integrated GPU: ~3x faster than the CPU and leaves the CPU free for video decoding
+            if dev in ("auto", "gpu") and any(d.startswith("GPU") for d in devices):
+                out.append(("openvino", "intel:gpu"))
+            out.append(("openvino", "intel:cpu"))
     if pref in ("auto", "onnx", "openvino"):
         try:
             import onnxruntime  # noqa: F401
-            return "onnx"
+            out.append(("onnx", "cpu"))
         except Exception:
             pass
-    return "torch"
+    out.append(("torch", "cpu"))
+    return out
+
+
+def _tune_onnx_sessions(model, path: Path) -> None:
+    """Ultralytics creates its ONNX Runtime session with default threading (all logical cores), which is
+    much slower on laptop CPUs. Find that session (internals differ between versions) and replace it."""
+    import onnxruntime as ort
+
+    so = ort.SessionOptions()
+    so.intra_op_num_threads = cpu_threads()
+    so.inter_op_num_threads = 1
+    so.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+    so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+
+    seen: set[int] = set()
+
+    def walk(obj, depth: int) -> bool:
+        if obj is None or depth > 4 or id(obj) in seen:
+            return False
+        seen.add(id(obj))
+        sess = getattr(obj, "session", None)
+        if isinstance(sess, ort.InferenceSession):
+            obj.session = ort.InferenceSession(str(path), so, providers=["CPUExecutionProvider"])
+            return True
+        for name in ("predictor", "model", "backend"):
+            if walk(getattr(obj, name, None), depth + 1):
+                return True
+        return False
+
+    if not walk(model, 0):
+        logger.info("Could not tune ONNX Runtime threads for %s (ultralytics internals changed)", path.name)
 
 
 class YoloModel:
@@ -93,49 +178,59 @@ class YoloModel:
                 use_cuda = False
 
         if use_cuda:
-            self.device = "cuda:0"
-            self.model = base
+            self.device, self.backend, self.model = "cuda:0", "torch", base
+            self.predict(np.zeros((imgsz, imgsz, 3), dtype=np.uint8), conf=0.5)
         else:
-            self.model = self._accelerate(base)
-
-        # warm-up
-        self.predict(np.zeros((imgsz, imgsz, 3), dtype=np.uint8), conf=0.5)
+            self._accelerate(base)
         logger.info("Loaded %s (%s, imgsz=%d, backend=%s, device=%s)", weights.name, task, imgsz, self.backend, self.device)
 
-    def _accelerate(self, base):
-        from ultralytics import YOLO
-
-        backend = _available_backend()
-        if backend == "torch":
-            return base
+    def _export(self, base, backend: str) -> Path:
         cache = settings.MODELS_DIR / "cache"
         cache.mkdir(exist_ok=True)
         stem = f"{self.weights.stem}_{self.imgsz}"
-        try:
-            if backend == "openvino":
-                target = cache / f"{stem}_openvino_model"
-                if not target.exists():
-                    logger.info("Exporting %s to OpenVINO (one-time, ~1 min)...", self.weights.name)
-                    out = Path(base.export(format="openvino", imgsz=self.imgsz, half=False, verbose=False))
-                    if out.resolve() != target.resolve():
-                        out.replace(target)
-            else:
-                target = cache / f"{stem}.onnx"
-                if not target.exists():
-                    logger.info("Exporting %s to ONNX (one-time)...", self.weights.name)
-                    out = Path(base.export(format="onnx", imgsz=self.imgsz, simplify=False, dynamic=False, verbose=False))
+        if backend == "openvino":
+            target = cache / f"{stem}_openvino_model"
+            if not target.exists():
+                logger.info("Optimising %s for this computer (OpenVINO, one-time ~1 min)...", self.weights.name)
+                out = Path(base.export(format="openvino", imgsz=self.imgsz, verbose=False))
+                if out.resolve() != target.resolve():
                     out.replace(target)
-            model = YOLO(str(target), task=self.task)
-            self.backend = backend
-            return model
-        except Exception as exc:
-            logger.warning("Acceleration (%s) failed for %s, using PyTorch: %s", backend, self.weights.name, exc)
-            return base
+            return target
+        target = cache / f"{stem}.onnx"
+        if not target.exists():
+            logger.info("Optimising %s for this computer (ONNX, one-time)...", self.weights.name)
+            out = Path(base.export(format="onnx", imgsz=self.imgsz, simplify=False, dynamic=False, verbose=False))
+            out.replace(target)
+        return target
+
+    def _accelerate(self, base) -> None:
+        """Try each runtime/device in order of speed and keep the first one that really works."""
+        from ultralytics import YOLO
+
+        dummy = np.zeros((self.imgsz, self.imgsz, 3), dtype=np.uint8)
+        for backend, device in _candidates():
+            try:
+                if backend == "torch":
+                    model = base
+                else:
+                    path = self._export(base, backend)
+                    model = YOLO(str(path), task=self.task)
+                self.model, self.backend, self.device = model, backend, device
+                self.predict(dummy, conf=0.5)  # compiles / warms up; raises if the device is unusable
+                if backend == "onnx":
+                    _tune_onnx_sessions(model, path)
+                    self.predict(dummy, conf=0.5)
+                if backend == "openvino":
+                    self.backend = "openvino-gpu" if device == "intel:gpu" else "openvino"
+                return
+            except Exception as exc:
+                logger.warning("%s on %s unavailable for %s (%s) - trying next option", backend, device, self.weights.name, exc)
+        raise RuntimeError(f"Could not load {self.weights.name} with any runtime")
 
     def predict(self, frame: np.ndarray, conf: float, iou: float = 0.5, classes=None):
         return self.model.predict(
             frame, imgsz=self.imgsz, conf=conf, iou=iou, classes=classes,
-            device=self.device, verbose=False, half=False,
+            device=self.device, verbose=False,
         )[0]
 
 
@@ -279,8 +374,7 @@ def torch_threads_setup() -> None:
         import cv2
         import torch
 
-        cores = os.cpu_count() or 4
-        torch.set_num_threads(max(2, cores - 2))
+        torch.set_num_threads(cpu_threads())
         cv2.setNumThreads(2)
     except Exception:
         pass

@@ -105,9 +105,9 @@ export default function Phone() {
   };
 
   return (
-    <div className="flex min-h-full flex-col bg-black text-white">
+    <div className="dark flex min-h-full flex-col bg-black text-white">
       <div className="flex items-center gap-3 px-4 py-3">
-        <div className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-ink-950"><HardHat className="h-4 w-4" /></div>
+        <div className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-onbrand"><HardHat className="h-4 w-4" /></div>
         <div className="flex-1">
           <div className="text-sm font-semibold">SafetyAI phone camera</div>
           <div className="flex items-center gap-1.5 text-xs text-slate-400">{running && <LiveDot color="#f87171" />}{status}</div>

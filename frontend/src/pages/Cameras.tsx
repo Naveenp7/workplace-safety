@@ -116,7 +116,7 @@ function CameraForm({ open, onClose, editing, onSaved }: { open: boolean; onClos
             <button key={p.type} onClick={() => { setType(p.type); setUri(p.type === 'webcam' ? '0' : ''); setTest(null); }}
               className={cn('flex items-start gap-3 rounded-xl border p-3 text-left transition',
                 type === p.type ? 'border-brand/60 bg-brand/[0.07]' : 'border-white/[0.07] bg-white/[0.02] hover:border-white/15')}>
-              <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg', type === p.type ? 'bg-brand text-ink-950' : 'bg-white/[0.05] text-slate-300')}>{p.icon}</span>
+              <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg', type === p.type ? 'bg-brand text-onbrand' : 'bg-white/[0.05] text-slate-300')}>{p.icon}</span>
               <span>
                 <span className="block text-sm font-medium text-white">{p.title}</span>
                 <span className="block text-xs text-slate-400">{p.text}</span>
@@ -179,7 +179,7 @@ function PhoneConnect({ cam, onClose }: { cam: Cam | null; onClose: () => void }
     <Modal open={!!cam} onClose={onClose} title={`Connect a phone to “${cam?.name}”`} size="md">
       {error ? <p className="text-sm text-red-300">{error}</p> : !url ? <Skeleton className="h-64" /> : (
         <div className="grid gap-5 sm:grid-cols-[220px_1fr]">
-          <div className="rounded-xl bg-white p-3"><img src={authUrl(`/cameras/qr?text=${encodeURIComponent(url)}`)} alt="QR code" className="w-full" /></div>
+          <div className="rounded-xl bg-snow p-3 ring-1 ring-white/10"><img src={authUrl(`/cameras/qr?text=${encodeURIComponent(url)}`)} alt="QR code" className="w-full" /></div>
           <ol className="space-y-3 text-sm text-slate-300">
             <li><b className="text-white">1.</b> Connect the phone to the same Wi-Fi as this computer.</li>
             <li><b className="text-white">2.</b> Scan the QR code with the phone camera.</li>
@@ -250,9 +250,9 @@ export default function Cameras() {
                   {lv.running && lv.status === 'live'
                     ? <img src={authUrl(`/cameras/${c.id}/snapshot?_=${Math.floor(Date.now() / 4000)}`)} className="h-full w-full object-cover" alt="" />
                     : <div className="grid h-full place-items-center text-slate-600">{PRESETS.find((p) => p.type === c.source_type)?.icon}</div>}
-                  <div className="absolute left-3 top-3"><Badge className="bg-black/60 text-slate-200 ring-white/10" dot={color}>{lv.running ? lv.status : 'stopped'}</Badge></div>
+                  <div className="dark absolute left-3 top-3"><Badge className="bg-black/60 text-slate-200 ring-white/10" dot={color}>{lv.running ? lv.status : 'stopped'}</Badge></div>
                   {lv.running && lv.status === 'live' && (
-                    <div className="absolute bottom-2 right-2 rounded bg-black/60 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                    <div className="dark absolute bottom-2 right-2 rounded bg-black/60 px-2 py-0.5 font-mono text-[10px] text-slate-300">
                       {lv.resolution?.join('×')} · {lv.process_fps?.toFixed(1)} fps AI
                     </div>
                   )}

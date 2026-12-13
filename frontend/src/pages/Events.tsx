@@ -53,7 +53,7 @@ function EventDetail({ id, onClose, onChanged }: { id: number; onClose: () => vo
         <div className="space-y-5 p-5">
           {(ev.snapshot_path || ev.crop_path) && (
             <div className="space-y-2">
-              <div className="relative overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
+              <div className="dark relative overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
                 <img src={(showFull ? ev.snapshot_path : ev.crop_path) || ev.snapshot_path || ev.crop_path || ''} alt="Event snapshot" className="max-h-[420px] w-full object-contain" />
               </div>
               {ev.snapshot_path && ev.crop_path && (
@@ -205,7 +205,7 @@ export default function Events() {
 
       {selected.size > 0 && can('admin', 'supervisor') && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 py-2.5 text-sm animate-fade-in">
-          <span className="font-medium text-brand">{selected.size} selected</span>
+          <span className="font-medium text-brand-fg">{selected.size} selected</span>
           <Button size="sm" onClick={() => bulk('acknowledged')}>Acknowledge</Button>
           <Button size="sm" variant="success" icon={<CheckCheck className="h-3.5 w-3.5" />} onClick={() => bulk('resolved')}>Resolve</Button>
           <Button size="sm" variant="ghost" onClick={() => bulk('false_alarm')}>False alarm</Button>

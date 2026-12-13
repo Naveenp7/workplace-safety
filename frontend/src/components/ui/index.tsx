@@ -6,7 +6,7 @@ import { cn, SEVERITY_STYLE, STATUS_STYLE } from '../../lib/format';
 /* ------------------------------------------------------------------ Button */
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand text-ink-950 hover:bg-brand-soft shadow-[0_0_0_1px_rgba(250,204,21,0.4)] font-semibold',
+  primary: 'bg-brand text-onbrand hover:bg-brand-soft shadow-[0_0_0_1px_rgba(250,204,21,0.4)] font-semibold',
   secondary: 'bg-white/[0.06] text-slate-100 hover:bg-white/[0.1] ring-1 ring-inset ring-white/10',
   ghost: 'text-slate-300 hover:bg-white/[0.06] hover:text-white',
   danger: 'bg-red-500/15 text-red-300 hover:bg-red-500/25 ring-1 ring-inset ring-red-400/30',
@@ -122,7 +122,7 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
       className="group inline-flex items-center gap-2.5 text-sm text-slate-300 disabled:opacity-50"
     >
       <span className={cn('relative h-5 w-9 rounded-full transition', checked ? 'bg-brand' : 'bg-white/15')}>
-        <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all', checked ? 'left-[18px] bg-ink-950' : 'left-0.5')} />
+        <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-snow shadow transition-all', checked ? 'left-[18px] bg-onbrand' : 'left-0.5')} />
       </span>
       {label}
     </button>
@@ -153,7 +153,7 @@ export function Chip({ active, onClick, children }: { active: boolean; onClick: 
   return (
     <button type="button" onClick={onClick}
       className={cn('rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition',
-        active ? 'bg-brand/15 text-brand ring-brand/40' : 'bg-white/[0.03] text-slate-400 ring-white/10 hover:text-slate-200')}>
+        active ? 'bg-brand/15 text-brand-fg ring-brand/40' : 'bg-white/[0.03] text-slate-400 ring-white/10 hover:text-slate-200')}>
       {children}
     </button>
   );
@@ -247,7 +247,7 @@ export function Stat({ label, value, sub, icon, tone = 'default', className }: {
 }) {
   const tones: Record<string, string> = {
     default: 'text-slate-300 bg-white/[0.05]', ok: 'text-ok bg-ok/10', warn: 'text-warn bg-warn/10',
-    bad: 'text-bad bg-bad/10', info: 'text-info bg-info/10', brand: 'text-brand bg-brand/10',
+    bad: 'text-bad bg-bad/10', info: 'text-info bg-info/10', brand: 'text-brand-fg bg-brand/10',
   };
   return (
     <Card className={cn('p-4 sm:p-5', className)}>

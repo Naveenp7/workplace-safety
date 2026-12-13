@@ -8,6 +8,7 @@ import { useQuery } from '../hooks/useQuery';
 import { Card, CardHeader, Empty, PageHeader, Segmented, Select, Skeleton, Stat, Button } from '../components/ui';
 import { ChartTooltip } from '../components/charts/ChartTooltip';
 import { EVENT_COLOR, EVENT_LABEL, cn, fmtTime } from '../lib/format';
+import { useChartColors } from '../lib/theme';
 
 const DAYS = [
   { value: 1, label: '24 h' },
@@ -58,7 +59,7 @@ function Heatmap({ cameraId, days }: { cameraId: number; days: number }) {
         <Segmented value={kind} onChange={setKind} options={[{ value: 'presence', label: 'Where people work' }, { value: 'violation', label: 'Where PPE is missing' }]} />
         <span className="text-xs text-slate-500">{data ? `${data.samples.toLocaleString()} samples` : ''}</span>
       </div>
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-ink-950 ring-1 ring-white/10">
+      <div className="dark relative aspect-video overflow-hidden rounded-xl bg-ink-950 ring-1 ring-white/10">
         {bg && <img src={bg} className="absolute inset-0 h-full w-full object-cover opacity-60 grayscale" alt="" />}
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" style={{ imageRendering: 'auto', filter: 'blur(6px)' }} />
         {(loading || !data?.samples) && (
@@ -72,6 +73,7 @@ function Heatmap({ cameraId, days }: { cameraId: number; days: number }) {
 }
 
 function RiskMatrix({ matrix }: { matrix: number[][] }) {
+  const cc = useChartColors();
   const max = Math.max(1, ...matrix.flat());
   return (
     <div className="overflow-x-auto">
@@ -85,7 +87,7 @@ function RiskMatrix({ matrix }: { matrix: number[][] }) {
             <div className="grid flex-1 gap-[3px]" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}>
               {row.map((v, h) => (
                 <div key={h} title={`${WEEKDAYS[d]} ${h}:00 - risk ${v}`} className="aspect-square rounded-[3px]"
-                  style={{ background: v ? `rgba(248,113,113,${0.15 + (v / max) * 0.85})` : 'rgba(255,255,255,0.035)' }} />
+                  style={{ background: v ? `rgba(248,113,113,${0.15 + (v / max) * 0.85})` : cc.empty }} />
               ))}
             </div>
           </div>
@@ -103,6 +105,7 @@ const INSIGHT_STYLE: Record<string, { icon: JSX.Element; cls: string }> = {
 };
 
 export default function Analytics() {
+  const cc = useChartColors();
   const [days, setDays] = useState(7);
   const report = useQuery(() => api.report(days), [days], { interval: 120000 });
   const compliance = useQuery(() => api.compliance(days * 24), [days]);
@@ -154,10 +157,10 @@ export default function Analytics() {
             {ov?.daily?.some((d: any) => d.total) ? (
               <ResponsiveContainer>
                 <BarChart data={ov.daily.map((d: any) => ({ ...d, label: fmtTime(d.date, 'dd MMM') }))}>
-                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                  <XAxis dataKey="label" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} minTickGap={16} />
-                  <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} width={32} />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
+                  <CartesianGrid stroke={cc.grid} vertical={false} />
+                  <XAxis dataKey="label" stroke={cc.axis} fontSize={11} tickLine={false} axisLine={false} minTickGap={16} />
+                  <YAxis stroke={cc.axis} fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} width={32} />
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: cc.cursor }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   {typeKeys.map((k, i) => (
                     <Bar key={k} dataKey={k} stackId="a" name={EVENT_LABEL[k]} fill={EVENT_COLOR[k]} radius={i === typeKeys.length - 1 ? [4, 4, 0, 0] : 0} />
@@ -194,9 +197,9 @@ export default function Analytics() {
                   <defs>
                     <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#34d399" stopOpacity={0.3} /><stop offset="100%" stopColor="#34d399" stopOpacity={0} /></linearGradient>
                   </defs>
-                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                  <XAxis dataKey="label" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} minTickGap={30} />
-                  <YAxis domain={[0, 100]} unit="%" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} width={44} />
+                  <CartesianGrid stroke={cc.grid} vertical={false} />
+                  <XAxis dataKey="label" stroke={cc.axis} fontSize={11} tickLine={false} axisLine={false} minTickGap={30} />
+                  <YAxis domain={[0, 100]} unit="%" stroke={cc.axis} fontSize={11} tickLine={false} axisLine={false} width={44} />
                   <Tooltip content={<ChartTooltip unit="%" />} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Area dataKey="compliance" name="Full PPE" stroke="#34d399" fill="url(#g1)" strokeWidth={2} connectNulls />
@@ -213,9 +216,9 @@ export default function Analytics() {
             {forecastData.length ? (
               <ResponsiveContainer>
                 <ComposedChart data={forecastData}>
-                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                  <XAxis dataKey="label" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} minTickGap={16} />
-                  <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} width={32} />
+                  <CartesianGrid stroke={cc.grid} vertical={false} />
+                  <XAxis dataKey="label" stroke={cc.axis} fontSize={11} tickLine={false} axisLine={false} minTickGap={16} />
+                  <YAxis stroke={cc.axis} fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} width={32} />
                   <Tooltip content={<ChartTooltip />} />
                   <Area dataKey="range" name="Expected range" stroke="none" fill="#a78bfa" fillOpacity={0.15} />
                   <Bar dataKey="actual" name="Actual" fill="#38bdf8" radius={[4, 4, 0, 0]} barSize={14} />

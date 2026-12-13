@@ -46,7 +46,7 @@ def main() -> None:
         print(f"\n=== {mode.upper()} mode  (models ready in {time.perf_counter() - t0:.1f}s)")
         for name, info in det.info().items():
             print(f"  {name:<8} {info['backend']:<9} {info['imgsz']}px  {info['file']}")
-        times = []
+        times, live = [], []
         for path, img in images:
             det.detect(img, run_ppe=True, run_objects=True)  # warm-up per size
             runs = []
@@ -56,13 +56,17 @@ def main() -> None:
                 runs.append((time.perf_counter() - t) * 1000)
             ms = statistics.median(runs)
             times.append(ms)
+            # live pipeline: pose + PPE every frame, walkway objects every `obstacle_interval` frames
+            live.append(out.timings.get("pose", 0) + out.timings.get("ppe", 0)
+                        + out.timings.get("objects", 0) / DEFAULTS["obstacle_interval"])
             ppe = ", ".join(f"{p.kind}:{p.conf:.2f}" for p in out.ppe) or "none"
             objs = ", ".join(sorted({o.label for o in out.objects})) or "none"
             print(f"  {path.name:<14} {ms:6.0f} ms | people {len(out.persons)} | PPE {ppe} | objects {objs}")
             print(f"  {'':<14} timings: " + ", ".join(f"{k} {v:.0f}ms" for k, v in out.timings.items()))
-        avg = statistics.mean(times)
-        print(f"  -> ~{1000 / avg:.1f} analysed frames/s total on this CPU; at 8 fps per camera that is "
-              f"~{max(1, int(1000 / avg / 8))} camera(s) with every model running each frame")
+        per_frame = statistics.mean(live)
+        fps = 1000 / per_frame
+        print(f"  -> live pipeline ~{per_frame:.0f} ms/frame = ~{fps:.0f} analysed frames/s in total, "
+              f"enough for ~{max(1, int(fps / 8))} camera(s) at 8 fps each")
 
     faces = FaceEngine()
     print(f"\nFace engine available: {faces.available} {faces.error or ''}")

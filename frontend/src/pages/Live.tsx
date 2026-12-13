@@ -91,7 +91,7 @@ function Tile({ cam, overlay, focused, onFocus, onToggle, canControl }: {
         </Button>
       </div>
       <div className={cn('flex flex-1', focused ? 'flex-col lg:flex-row' : 'flex-col')}>
-        <div ref={ref} className="relative flex-1 bg-black">
+        <div ref={ref} className="dark relative flex-1 bg-black">
           {cam.live.running ? <LiveView cameraId={cam.id} overlay={overlay} onMeta={onMeta} className="aspect-video h-full w-full" />
             : (
               <div className="grid aspect-video place-items-center text-center text-sm text-slate-500">

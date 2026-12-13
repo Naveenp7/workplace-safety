@@ -62,7 +62,7 @@ export default function Settings() {
               {MODES.map((m) => (
                 <button key={m.value} type="button" onClick={() => set('performance_mode', m.value)}
                   className={cn('rounded-xl border p-4 text-left transition', v.performance_mode === m.value ? 'border-brand/60 bg-brand/[0.07]' : 'border-white/[0.07] hover:border-white/15')}>
-                  <div className="flex items-center justify-between"><span className="font-semibold text-white">{m.label}</span>{v.performance_mode === m.value && <Badge className="bg-brand/20 text-brand ring-brand/30">active</Badge>}</div>
+                  <div className="flex items-center justify-between"><span className="font-semibold text-white">{m.label}</span>{v.performance_mode === m.value && <Badge className="bg-brand/20 text-brand-fg ring-brand/30">active</Badge>}</div>
                   <p className="mt-1 text-xs text-slate-400">{m.text}</p>
                   {data?.presets[m.value] && <p className="mt-2 font-mono text-[10px] text-slate-500">pose {data.presets[m.value].pose_imgsz} · PPE {data.presets[m.value].ppe_imgsz}px</p>}
                 </button>

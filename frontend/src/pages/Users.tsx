@@ -10,7 +10,7 @@ import type { Role, User } from '../lib/types';
 import { fmtTime, timeAgo } from '../lib/format';
 
 const ROLE_INFO: Record<Role, { label: string; text: string; cls: string }> = {
-  admin: { label: 'Admin', text: 'Everything, including users and system settings', cls: 'bg-brand/15 text-brand ring-brand/30' },
+  admin: { label: 'Admin', text: 'Everything, including users and system settings', cls: 'bg-brand/15 text-brand-fg ring-brand/30' },
   supervisor: { label: 'Supervisor', text: 'Manage cameras, zones, workers, alerts and handle events', cls: 'bg-sky-500/15 text-sky-300 ring-sky-400/30' },
   viewer: { label: 'Viewer', text: 'Read-only: live view, events and analytics', cls: 'bg-white/5 text-slate-300 ring-white/10' },
 };

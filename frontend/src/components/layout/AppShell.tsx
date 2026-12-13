@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity, AlertTriangle, BarChart3, Bell, BellRing, Camera, ChevronDown, Cpu, HardHat, LayoutDashboard, LogOut,
-  Map, Menu, MonitorPlay, Settings, ShieldCheck, UserCog, Users, Volume2, VolumeX, X, KeyRound,
+  Map, Menu, MonitorPlay, Moon, Settings, ShieldCheck, Sun, UserCog, Users, Volume2, VolumeX, X, KeyRound,
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
+import { useTheme } from '../../lib/theme';
 import { useAlerts } from '../../lib/alerts';
 import { useConnStatus } from '../../hooks/useLive';
 import { useQuery } from '../../hooks/useQuery';
@@ -52,7 +53,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
 function Brand() {
   return (
     <div className="flex items-center gap-2.5 px-2">
-      <div className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-ink-950 shadow-glow">
+      <div className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-onbrand shadow-glow">
         <HardHat className="h-5 w-5" strokeWidth={2.4} />
       </div>
       <div className="leading-tight">
@@ -91,7 +92,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     {({ isActive }) => (
                       <>
                         {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-brand" />}
-                        <span className={cn(isActive ? 'text-brand' : 'text-slate-500 group-hover:text-slate-300')}>{i.icon}</span>
+                        <span className={cn(isActive ? 'text-brand-fg' : 'text-slate-500 group-hover:text-slate-300')}>{i.icon}</span>
                         {i.label}
                         {i.to === '/events' && !!status?.counts.open_events && (
                           <span className="num ml-auto rounded-full bg-red-500/20 px-1.5 text-[11px] font-semibold text-red-300">{status.counts.open_events}</span>
@@ -105,7 +106,32 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           );
         })}
       </nav>
-      <SystemCard />
+      <div className="space-y-3">
+        <ThemeSwitch />
+        <SystemCard />
+      </div>
+    </div>
+  );
+}
+
+function ThemeSwitch() {
+  const { theme, setTheme } = useTheme();
+  const opts = [
+    { value: 'light' as const, label: 'Light', icon: <Sun className="h-3.5 w-3.5" /> },
+    { value: 'dark' as const, label: 'Dark', icon: <Moon className="h-3.5 w-3.5" /> },
+  ];
+  return (
+    <div role="radiogroup" aria-label="Colour theme" className="grid grid-cols-2 gap-1 rounded-xl border border-white/[0.06] bg-white/[0.03] p-1">
+      {opts.map((o) => {
+        const active = theme === o.value;
+        return (
+          <button key={o.value} role="radio" aria-checked={active} onClick={() => setTheme(o.value)}
+            className={cn('flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors',
+              active ? 'bg-ink-850 text-white shadow-sm ring-1 ring-white/10' : 'text-slate-500 hover:text-slate-300')}>
+            {o.icon}{o.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -155,7 +181,7 @@ function AlertsMenu() {
       <Button variant="ghost" size="icon" aria-label="Alerts" onClick={() => { setOpen(!open); markRead(); }}
         className={cn(unread > 0 && 'text-red-300')}>
         {unread > 0 ? <BellRing className="h-[18px] w-[18px]" /> : <Bell className="h-[18px] w-[18px]" />}
-        {unread > 0 && <span className="num absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white animate-pulse-ring">{unread}</span>}
+        {unread > 0 && <span className="num absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-snow animate-pulse-ring">{unread}</span>}
       </Button>
       {open && (
         <div className="absolute right-0 top-11 z-40 w-[min(380px,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-white/10 bg-ink-800 shadow-2xl animate-fade-in">
@@ -169,7 +195,7 @@ function AlertsMenu() {
             </div>
           </div>
           {desktop === 'default' && (
-            <button onClick={enableDesktop} className="flex w-full items-center gap-2 border-b border-white/[0.06] bg-brand/10 px-4 py-2.5 text-left text-xs text-brand hover:bg-brand/15">
+            <button onClick={enableDesktop} className="flex w-full items-center gap-2 border-b border-white/[0.06] bg-brand/10 px-4 py-2.5 text-left text-xs text-brand-fg hover:bg-brand/15">
               <BellRing className="h-4 w-4" /> Turn on desktop notifications so alerts show even when this tab is hidden
             </button>
           )}
@@ -209,7 +235,7 @@ function UserMenu() {
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 hover:bg-white/[0.05]">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-brand to-amber-600 text-xs font-bold text-ink-950">{initials}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-brand to-amber-600 text-xs font-bold text-onbrand">{initials}</span>
         <span className="hidden text-left leading-tight sm:block">
           <span className="block text-sm font-medium text-white">{user.full_name || user.username}</span>
           <span className="block text-[11px] capitalize text-slate-500">{user.role}</span>
@@ -245,7 +271,7 @@ export function AppShell() {
       </aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
+          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
           <aside className="absolute left-0 top-0 h-full w-72 border-r border-white/10 bg-ink-900 animate-slide-in">
             <button className="absolute right-3 top-5 text-slate-400" onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></button>
             <Sidebar onNavigate={() => setMobileOpen(false)} />

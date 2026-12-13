@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
+import { ThemeProvider } from './lib/theme';
 import { AlertsProvider } from './lib/alerts';
 import { ToastProvider } from './components/ui/toast';
 import { ConfirmProvider } from './components/ui/confirm';
@@ -36,6 +37,7 @@ function Protected({ children, roles }: { children: ReactNode; roles?: Role[] })
 export default function App() {
   return (
     <BrowserRouter>
+      <ThemeProvider>
       <ToastProvider>
         <ConfirmProvider>
           <AuthProvider>
@@ -62,6 +64,7 @@ export default function App() {
           </AuthProvider>
         </ConfirmProvider>
       </ToastProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

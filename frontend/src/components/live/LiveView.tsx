@@ -211,7 +211,7 @@ export function LiveView({ cameraId, overlay = DEFAULT_OVERLAY, className, onMet
   }, [cameraId]);
 
   return (
-    <div className={cn('relative overflow-hidden bg-black', className)}>
+    <div className={cn('dark relative overflow-hidden bg-black', className)}>
       <canvas
         ref={canvasRef}
         className={cn('h-full w-full', fit === 'cover' ? 'object-cover' : 'object-contain', state === 'waiting' && 'opacity-0')}
@@ -231,7 +231,7 @@ export function LiveView({ cameraId, overlay = DEFAULT_OVERLAY, className, onMet
         </div>
       )}
       {stats?.notice && state === 'live' && (
-        <div className="pointer-events-none absolute left-2 top-2 rounded-md bg-amber-500/90 px-2 py-1 text-[11px] font-medium text-ink-950">{stats.notice}</div>
+        <div className="pointer-events-none absolute left-2 top-2 rounded-md bg-amber-500/90 px-2 py-1 text-[11px] font-medium text-onbrand">{stats.notice}</div>
       )}
     </div>
   );

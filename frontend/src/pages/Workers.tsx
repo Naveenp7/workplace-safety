@@ -34,7 +34,7 @@ function WebcamCapture({ onCapture }: { onCapture: (b: Blob) => void }) {
   if (error) return <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}. Webcam capture needs the page on localhost or HTTPS.</p>;
   return (
     <div className="space-y-2">
-      <div className="relative overflow-hidden rounded-xl bg-black">
+      <div className="dark relative overflow-hidden rounded-xl bg-black">
         <video ref={video} autoPlay playsInline muted className="w-full -scale-x-100" />
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
           <div className="h-[62%] w-[34%] rounded-[50%] border-2 border-dashed border-white/50" />
@@ -124,7 +124,7 @@ function WorkerForm({ open, onClose, editing, onSaved }: { open: boolean; onClos
               {previews.map((u, i) => (
                 <div key={u} className="group relative aspect-square overflow-hidden rounded-lg ring-1 ring-white/10">
                   <img src={u} className="h-full w-full object-cover" alt="" />
-                  <button onClick={() => setImages(images.filter((_, j) => j !== i))} className="absolute right-1 top-1 hidden rounded bg-black/70 p-0.5 text-white group-hover:block"><X className="h-3 w-3" /></button>
+                  <button onClick={() => setImages(images.filter((_, j) => j !== i))} className="absolute right-1 top-1 hidden rounded bg-black/70 p-0.5 text-snow group-hover:block"><X className="h-3 w-3" /></button>
                 </div>
               ))}
             </div>
@@ -238,7 +238,7 @@ export default function Workers() {
                   {w.faces.map((f) => (
                     <div key={f.id} className="group relative h-10 w-10 shrink-0 overflow-hidden rounded-md ring-1 ring-white/10">
                       <img src={authUrl(`/workers/faces/${f.id}/image`)} className="h-full w-full object-cover" alt="" />
-                      {staff && <button onClick={() => removeFace(f.id)} className="absolute inset-0 hidden place-items-center bg-black/70 text-red-300 group-hover:grid"><Trash2 className="h-3.5 w-3.5" /></button>}
+                      {staff && <button onClick={() => removeFace(f.id)} className="absolute inset-0 hidden place-items-center bg-black/70 text-red-200 group-hover:grid"><Trash2 className="h-3.5 w-3.5" /></button>}
                     </div>
                   ))}
                 </div>

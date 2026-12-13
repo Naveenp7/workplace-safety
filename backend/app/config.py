@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     # auto | openvino | onnx | torch
     ACCELERATION: str = "auto"
-    DEVICE: str = "auto"  # auto | cpu | cuda
+    DEVICE: str = "auto"  # auto (Intel iGPU via OpenVINO if present, else CPU) | cpu | gpu | cuda
 
     # Auth
     SECRET_KEY: str = ""

@@ -12,8 +12,10 @@ import { EventRow } from '../components/EventRow';
 import { LiveView } from '../components/live/LiveView';
 import { EVENT_COLOR, eventLabel, fmtTime } from '../lib/format';
 import { ChartTooltip } from '../components/charts/ChartTooltip';
+import { useChartColors } from '../lib/theme';
 
 export default function Dashboard() {
+  const cc = useChartColors();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { eventsVersion } = useAlerts();
@@ -73,7 +75,7 @@ export default function Dashboard() {
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader title="Live cameras" subtitle="Annotated in real time" icon={<Camera className="h-4 w-4" />}
-            action={<Link to="/live" className="flex items-center gap-1 text-xs font-medium text-brand hover:underline">Full screen <ArrowRight className="h-3 w-3" /></Link>} />
+            action={<Link to="/live" className="flex items-center gap-1 text-xs font-medium text-brand-fg hover:underline">Full screen <ArrowRight className="h-3 w-3" /></Link>} />
           <div className="p-4">
             {cameras.loading && !cameras.data ? <Skeleton className="aspect-video w-full" /> : liveCams.length === 0 ? (
               <Empty icon={<Camera className="h-5 w-5" />} title="No camera is running"
@@ -84,7 +86,7 @@ export default function Dashboard() {
                 {liveCams.slice(0, 4).map((c) => (
                   <div key={c.id} className="group relative overflow-hidden rounded-xl ring-1 ring-white/10">
                     <LiveView cameraId={c.id} className="aspect-video" />
-                    <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent px-3 py-2">
+                    <div className="dark pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent px-3 py-2">
                       <span className="flex items-center gap-2 text-xs font-semibold text-white"><LiveDot color="#f87171" />{c.name}</span>
                       {metas[c.id] && (
                         <span className="text-[11px] text-slate-200">
@@ -101,7 +103,7 @@ export default function Dashboard() {
 
         <Card className="flex flex-col">
           <CardHeader title="Recent safety events" subtitle="Newest first, updates live" icon={<ShieldAlert className="h-4 w-4" />}
-            action={<Link to="/events" className="flex items-center gap-1 text-xs font-medium text-brand hover:underline">All <ArrowRight className="h-3 w-3" /></Link>} />
+            action={<Link to="/events" className="flex items-center gap-1 text-xs font-medium text-brand-fg hover:underline">All <ArrowRight className="h-3 w-3" /></Link>} />
           <div className="flex-1 divide-y divide-white/[0.04]">
             {events.loading && !events.data && Array.from({ length: 5 }).map((_, i) => <div key={i} className="p-4"><Skeleton className="h-10" /></div>)}
             {events.data?.items.length === 0 && (
@@ -125,9 +127,9 @@ export default function Dashboard() {
                       <stop offset="100%" stopColor="#34d399" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                  <XAxis dataKey="label" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} minTickGap={24} />
-                  <YAxis domain={[0, 100]} stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} unit="%" width={44} />
+                  <CartesianGrid stroke={cc.grid} vertical={false} />
+                  <XAxis dataKey="label" stroke={cc.axis} fontSize={11} tickLine={false} axisLine={false} minTickGap={24} />
+                  <YAxis domain={[0, 100]} stroke={cc.axis} fontSize={11} tickLine={false} axisLine={false} unit="%" width={44} />
                   <Tooltip content={<ChartTooltip unit="%" />} />
                   <Area type="monotone" dataKey="compliance" name="Compliance" stroke="#34d399" strokeWidth={2} fill="url(#gc)" connectNulls />
                 </AreaChart>
@@ -142,8 +144,8 @@ export default function Dashboard() {
               <ResponsiveContainer>
                 <BarChart data={typeData} layout="vertical" margin={{ left: 10, right: 16 }}>
                   <XAxis type="number" hide allowDecimals={false} />
-                  <YAxis type="category" dataKey="name" width={120} stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
+                  <YAxis type="category" dataKey="name" width={120} stroke={cc.label} fontSize={11} tickLine={false} axisLine={false} />
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: cc.cursor }} />
                   <Bar dataKey="value" name="Events" radius={[0, 6, 6, 0]} barSize={18}
                     shape={(p: any) => <rect x={p.x} y={p.y} width={p.width} height={p.height} rx={5} fill={EVENT_COLOR[p.payload.key] ?? '#94a3b8'} />} />
                 </BarChart>
